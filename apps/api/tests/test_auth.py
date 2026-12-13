@@ -95,12 +95,23 @@ async def test_refresh_rotates_token(client):
 
 
 async def test_reusing_rotated_refresh_token_revokes_session(client):
+    from datetime import timedelta
+
+    from sqlalchemy import update
+
+    from app.db.models import Session
+
     await register(client)
     stolen = client.cookies.get("fm_refresh")
     ok = await client.post("/api/auth/refresh")
     assert ok.status_code == 200
     access = ok.json()["access_token"]
-    # Attacker replays the old token.
+    # Move the rotation outside the grace window, then the attacker replays the old token.
+    async with sessionmaker()() as db:
+        await db.execute(
+            update(Session).values(last_used_at=Session.last_used_at - timedelta(minutes=5))
+        )
+        await db.commit()
     client.cookies.clear()
     client.cookies.set("fm_refresh", stolen, path="/api/auth")
     replay = await client.post("/api/auth/refresh")
@@ -108,6 +119,24 @@ async def test_reusing_rotated_refresh_token_revokes_session(client):
     # The legitimate session is now revoked too, including its access token.
     me = await client.get("/api/auth/me", headers={"Authorization": f"Bearer {access}"})
     assert me.status_code == 401
+    async with sessionmaker()() as db:
+        actions = (await db.execute(select(AuditLog.action))).scalars().all()
+    assert "session.reuse_detected" in actions
+
+
+async def test_rotated_token_reused_within_grace_window_is_a_race_not_theft(client):
+    await register(client)
+    old = client.cookies.get("fm_refresh")
+    assert (await client.post("/api/auth/refresh")).status_code == 200
+    # A second tab (or an aborted request) presents the previous token a moment later.
+    client.cookies.clear()
+    client.cookies.set("fm_refresh", old, path="/api/auth")
+    again = await client.post("/api/auth/refresh")
+    assert again.status_code == 200
+    me = await client.get(
+        "/api/auth/me", headers={"Authorization": f"Bearer {again.json()['access_token']}"}
+    )
+    assert me.status_code == 200
 
 
 async def test_logout_revokes_session_immediately(client):

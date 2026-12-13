@@ -57,5 +57,6 @@ CI runs all of the above, then boots the Docker stack and runs the end-to-end te
 
 ## Status
 
-Built in 12 phases; see [`docs/phases`](docs/phases). Phase 1 (foundation and authentication) is
-in place. The workflow builder, node library and execution engine arrive in later phases.
+Built in 12 phases; see [`docs/phases`](docs/phases). Done: Phase 1 (foundation and
+authentication) and Phase 2 (all screens, installable PWA, offline shell). Next: the interactive
+workflow canvas (Phase 3).

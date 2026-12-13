@@ -98,6 +98,8 @@ jobs:
         working-directory: infra
         run: |
           cp .env.example .env
+          # The e2e suite signs up ~20 test users in a few seconds from one IP.
+          echo AUTH_RATE_LIMIT=500 >> .env
           docker compose up -d --build
       - name: API is ready through Caddy
         run: curl --fail --retry 60 --retry-delay 3 --retry-all-errors http://localhost:8080/api/health/ready

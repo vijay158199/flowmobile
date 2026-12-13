@@ -114,33 +114,46 @@ async def login(
     return tokens
 
 
+# A rotated token stays usable this long, so two tabs (or a reload that aborted the first request
+# after the server rotated) don't look like token theft.
+REUSE_GRACE = timedelta(seconds=30)
+
+
 async def refresh(db: AsyncSession, refresh_token: str) -> IssuedTokens:
-    """Rotate the refresh token. Presenting an already-rotated token revokes that session."""
+    """Rotate the refresh token. Presenting an already-rotated token outside the short grace
+    window revokes that session (a stolen-token signal)."""
     h = hash_token(refresh_token)
     now = datetime.now(UTC)
     res = await db.execute(select(Session).where(Session.refresh_hash == h).with_for_update())
     session = res.scalar_one_or_none()
     if session is None:
-        reused = await db.execute(select(Session).where(Session.previous_refresh_hash == h))
-        stolen = reused.scalar_one_or_none()
-        if stolen is not None and stolen.revoked_at is None:
-            stolen.revoked_at = now
-            audit.record(
-                db,
-                "session.reuse_detected",
-                actor_id=stolen.user_id,
-                target_type="session",
-                target_id=str(stolen.id),
-            )
-            await db.commit()
-        raise AuthError("Session expired. Please sign in again.")
+        res = await db.execute(
+            select(Session).where(Session.previous_refresh_hash == h).with_for_update()
+        )
+        session = res.scalar_one_or_none()
+        if session is None:
+            raise AuthError("Session expired. Please sign in again.")
+        if now - session.last_used_at > REUSE_GRACE:
+            if session.revoked_at is None:
+                session.revoked_at = now
+                audit.record(
+                    db,
+                    "session.reuse_detected",
+                    actor_id=session.user_id,
+                    target_type="session",
+                    target_id=str(session.id),
+                )
+                await db.commit()
+            raise AuthError("Session expired. Please sign in again.")
+        # Within the grace window: treat as a benign race and rotate again below.
     if session.revoked_at is not None or session.expires_at <= now:
         raise AuthError("Session expired. Please sign in again.")
     user = await load_user(db, session.user_id)
     if user is None or not user.is_active:
         raise AuthError("Session expired. Please sign in again.")
     new_refresh = new_refresh_token()
-    session.previous_refresh_hash = h
+    if session.refresh_hash == h:
+        session.previous_refresh_hash = h
     session.refresh_hash = hash_token(new_refresh)
     session.last_used_at = now
     access, expires_in = create_access_token(user.id, session.id)

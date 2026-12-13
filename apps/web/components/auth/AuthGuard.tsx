@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
 import { useSession } from "@/stores/session";
+import { useUi } from "@/stores/ui";
 
 export function AuthGuard({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -18,6 +19,13 @@ export function AuthGuard({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (status === "anonymous") router.replace("/login");
   }, [status, router]);
+
+  // Opened offline from the saved profile: get a real session as soon as the network returns.
+  const offlineSession = useSession((s) => s.offlineSession);
+  const online = useUi((s) => s.online);
+  useEffect(() => {
+    if (offlineSession && online) void bootstrap();
+  }, [offlineSession, online, bootstrap]);
 
   if (status === "authenticated") return <>{children}</>;
   if (status === "offline" || status === "unavailable") {

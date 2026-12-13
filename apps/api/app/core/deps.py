@@ -1,9 +1,10 @@
 """Request dependencies: the current user, resolved from a Bearer access token."""
 
 import uuid
+from dataclasses import dataclass
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -40,3 +41,37 @@ async def current_user(
     if user is None or not user.is_active:
         raise _UNAUTHORIZED
     return user
+
+
+@dataclass
+class WorkspaceContext:
+    user: User
+    workspace_id: uuid.UUID
+    role: str
+
+    def require(self, *roles: str) -> None:
+        if self.role not in roles:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail="You don't have permission to do that"
+            )
+
+
+async def current_workspace(
+    user: User = Depends(current_user),
+    x_workspace_id: uuid.UUID | None = Header(default=None),
+) -> WorkspaceContext:
+    """The workspace a request acts on: the X-Workspace-Id header, or the user's first one.
+    Membership is always checked, so a user can never reach another workspace's rows."""
+    memberships = sorted(user.memberships, key=lambda m: m.created_at)
+    if not memberships:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="No workspace")
+    if x_workspace_id is None:
+        m = memberships[0]
+    else:
+        m = next((m for m in memberships if m.workspace_id == x_workspace_id), None)
+        if m is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Workspace not found")
+    return WorkspaceContext(user=user, workspace_id=m.workspace_id, role=m.role)
+
+
+WRITE_ROLES = ("owner", "editor")
