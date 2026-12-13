@@ -34,14 +34,14 @@ test("create, open, rename and delete a workflow", async ({ page }, info) => {
   const sheet = page.getByRole("dialog", { name: "New workflow" });
   await sheet.getByLabel("Name").fill("Invoice processing");
   await sheet.getByRole("button", { name: "Create workflow" }).click();
-  await expect(page.getByRole("link", { name: /Invoice processing/ })).toBeVisible();
-  await expect(page.getByText("1 workflow", { exact: true })).toBeVisible();
 
-  // Full-screen builder route: no bottom navigation.
-  await page.getByRole("link", { name: /Invoice processing/ }).click();
+  // Creating opens the full-screen canvas: no bottom navigation.
+  await expect(page).toHaveURL(/\/workflows\/edit\?id=/);
   await expect(page.getByRole("heading", { level: 1, name: "Invoice processing" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Main" })).toHaveCount(0);
   await page.getByRole("link", { name: "Back to workflows" }).click();
+  await expect(page.getByRole("link", { name: /Invoice processing/ })).toBeVisible();
+  await expect(page.getByText("1 workflow", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Actions for Invoice processing" }).click();
   await page.getByRole("menuitem", { name: "Rename" }).click();

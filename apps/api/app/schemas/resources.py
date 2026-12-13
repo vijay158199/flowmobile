@@ -12,6 +12,8 @@ class _Out(BaseModel):
 
 
 class WorkflowCreate(BaseModel):
+    # Optional client-chosen id, so a workflow created offline keeps its id when it syncs.
+    id: uuid.UUID | None = None
     name: str = Field(min_length=1, max_length=200)
     description: str = Field(default="", max_length=2000)
 
@@ -48,6 +50,19 @@ class WorkflowOut(_Out):
     node_count: int = 0
     created_at: datetime
     updated_at: datetime
+
+
+class DraftOut(BaseModel):
+    draft: dict
+    draft_rev: int
+    updated_at: datetime
+
+
+class DraftIn(BaseModel):
+    draft: dict
+    base_rev: int = Field(ge=0)
+    # Overwrite even if the server copy changed since base_rev (the user chose "keep mine").
+    force: bool = False
 
 
 class ExecutionOut(_Out):

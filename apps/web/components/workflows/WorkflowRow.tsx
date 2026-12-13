@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/icons";
 import type { Workflow } from "@/lib/api/types";
 import { timeAgo } from "@/lib/format";
+import { editorHref } from "@/lib/workflow/routes";
 
 export function WorkflowRow({
   workflow,
@@ -30,7 +31,7 @@ export function WorkflowRow({
 
   return (
     <li className="relative flex items-center rounded-2xl border border-border bg-surface">
-      <Link href={`/workflows/${workflow.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 px-4 py-3">
+      <Link href={editorHref(workflow.id)} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 px-4 py-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
           <Icon name="workflows" size={22} />
         </span>

@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/Toaster";
 import { applyTheme } from "@/lib/theme";
 import { initThemeFromStorage, useUi, type BeforeInstallPromptEvent } from "@/stores/ui";
 
+import { DraftSyncer } from "./DraftSyncer";
 import { registerServiceWorker } from "./register-sw";
 
 /** App-wide browser wiring: theme, network status, install prompt, service worker, toasts. */
@@ -57,5 +58,10 @@ export function AppProviders() {
     };
   }, []);
 
-  return <Toaster />;
+  return (
+    <>
+      <DraftSyncer />
+      <Toaster />
+    </>
+  );
 }

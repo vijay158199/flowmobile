@@ -88,3 +88,58 @@ body {
   overscroll-behavior-y: none;
   transition: background-color 150ms ease, color 150ms ease;
 }
+
+/* ---------- Workflow canvas (Phase 3) ---------- */
+.fm-canvas .react-flow__pane {
+  cursor: default;
+}
+.fm-canvas {
+  --xy-edge-stroke-default: var(--text-muted);
+  --xy-edge-stroke-selected-default: var(--primary);
+  --xy-connectionline-stroke-default: var(--primary);
+  --xy-background-pattern-dots-color-default: var(--border);
+  --xy-minimap-background-color-default: var(--surface);
+  --xy-controls-button-background-color-default: var(--surface);
+  --xy-controls-button-color-default: var(--text);
+  --xy-controls-button-border-color-default: var(--border);
+  --xy-controls-button-background-color-hover-default: var(--surface-2);
+  background: var(--bg);
+  /* the canvas handles every gesture itself */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.fm-canvas .react-flow__node {
+  /* the node card draws its own frame */
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.fm-handle.react-flow__handle {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--surface);
+  background: var(--text-muted);
+}
+.fm-handle.react-flow__handle:hover,
+.fm-handle.react-flow__handle.connectingfrom,
+.fm-handle.react-flow__handle.connectionindicator:focus-visible {
+  background: var(--primary);
+}
+/* 38px invisible touch target around each 14px dot (named outputs sit 28px apart) */
+.fm-handle.react-flow__handle::after {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 9999px;
+}
+.fm-canvas .react-flow__handle.clickconnecting,
+.fm-canvas .react-flow__handle.connectingto {
+  background: var(--primary);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+.fm-canvas .react-flow__edge.selected .react-flow__edge-path {
+  stroke-width: 3;
+}

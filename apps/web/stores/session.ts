@@ -10,6 +10,7 @@ import {
   subscribeSession,
 } from "@/lib/api/client";
 import type { AuthResponse, User } from "@/lib/api/types";
+import { clearSyncedDrafts } from "@/lib/offline/db";
 
 type Status = "loading" | "authenticated" | "anonymous" | "offline" | "unavailable";
 
@@ -92,6 +93,7 @@ export const useSession = create<SessionState>((set, get) => {
         await authApi.logout();
       } finally {
         apply(null);
+        await clearSyncedDrafts().catch(() => undefined);
       }
     },
   };

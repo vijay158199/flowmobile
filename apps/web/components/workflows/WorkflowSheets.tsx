@@ -7,6 +7,9 @@ import { Sheet } from "@/components/ui/Sheet";
 import { TextField } from "@/components/ui/TextField";
 import { ApiError, api } from "@/lib/api/client";
 import type { Workflow } from "@/lib/api/types";
+import { createLocalWorkflow } from "@/lib/offline/db";
+import { useSession } from "@/stores/session";
+import { useUi } from "@/stores/ui";
 
 export function NameWorkflowSheet({
   open,
@@ -29,9 +32,27 @@ export function NameWorkflowSheet({
     setBusy(true);
     setError(null);
     try {
-      const wf = workflow
-        ? await api<Workflow>(`/api/workflows/${workflow.id}`, { method: "PATCH", body: JSON.stringify({ name }) })
-        : await api<Workflow>("/api/workflows", { method: "POST", body: JSON.stringify({ name }) });
+      const session = useSession.getState();
+      const offline = !useUi.getState().online || session.offlineSession;
+      let wf: Workflow;
+      if (workflow) {
+        wf = await api<Workflow>(`/api/workflows/${workflow.id}`, { method: "PATCH", body: JSON.stringify({ name }) });
+      } else if (offline && session.user) {
+        // No connection: start it on this device; it is created on the server when back online.
+        const d = await createLocalWorkflow(name.trim(), session.user.id);
+        const now = new Date(d.updatedAt).toISOString();
+        wf = { id: d.workflowId, name: d.name, description: "", tags: [], is_active: false, node_count: 0, created_at: now, updated_at: now };
+      } else {
+        // Client-chosen id, so a retried request can't create the workflow twice.
+        try {
+          wf = await api<Workflow>("/api/workflows", { method: "POST", body: JSON.stringify({ id: crypto.randomUUID(), name }) });
+        } catch (err) {
+          if (!(err instanceof ApiError && err.status === 0 && session.user)) throw err;
+          const d = await createLocalWorkflow(name.trim(), session.user.id);
+          const now = new Date(d.updatedAt).toISOString();
+          wf = { id: d.workflowId, name: d.name, description: "", tags: [], is_active: false, node_count: 0, created_at: now, updated_at: now };
+        }
+      }
       onSaved(wf);
       onClose();
     } catch (err) {
