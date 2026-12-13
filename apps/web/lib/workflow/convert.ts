@@ -4,7 +4,8 @@
  */
 import type { Edge, Node } from "@xyflow/react";
 
-import { NODE_BY_TYPE } from "@/lib/catalog";
+import { nodeSpec } from "@/lib/nodes/registry";
+import { defaultParameters } from "@/lib/nodes/validate";
 
 import type { WfEdge, WfNode, WfViewport, WorkflowDoc } from "./types";
 
@@ -74,18 +75,23 @@ export function newId(prefix: string) {
   return `${prefix}_${crypto.randomUUID().replace(/-/g, "").slice(0, 12)}`;
 }
 
+/** A new node of `type` with the type's default parameters, timeout and retry policy. */
 export function createNode(type: string, takenNames: Iterable<string>): WfNode {
-  const spec = NODE_BY_TYPE[type];
-  return {
+  const spec = nodeSpec(type);
+  const node: WfNode = {
     id: newId("n"),
     type,
-    typeVersion: 1,
+    typeVersion: spec?.typeVersion ?? 1,
     name: uniqueName(spec?.name ?? type, takenNames),
-    parameters: {},
+    parameters: spec ? defaultParameters(spec) : {},
     credentials: {},
     onError: "stop",
     disabled: false,
   };
+  if (spec?.defaultTimeoutSeconds) node.timeoutSeconds = spec.defaultTimeoutSeconds;
+  if (spec && spec.defaultMaxAttempts > 1)
+    node.retry = { maxAttempts: spec.defaultMaxAttempts, backoff: "exponential", baseMs: 1000 };
+  return node;
 }
 
 /** Is this connection allowed? Same rules the server enforces, plus handle existence. */
@@ -100,8 +106,8 @@ export function canConnect(
   if (!src || !tgt) return false;
   const sh = conn.sourceHandle ?? "main";
   const th = conn.targetHandle ?? "main";
-  const sSpec = NODE_BY_TYPE[src.data.wf.type];
-  const tSpec = NODE_BY_TYPE[tgt.data.wf.type];
+  const sSpec = nodeSpec(src.data.wf.type);
+  const tSpec = nodeSpec(tgt.data.wf.type);
   if (sSpec && !sSpec.outputs.includes(sh)) return false;
   if (tSpec && !tSpec.inputs.includes(th)) return false;
   return !edges.some(

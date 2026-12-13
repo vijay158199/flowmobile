@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { BOTTOM_NAV, MORE_ITEMS, NAV, RAIL_GROUPS, isActive, isMoreActive } from "@/components/layout/nav-items";
-import { NODES } from "@/lib/catalog";
+import { registry } from "@/lib/nodes/registry";
+
+const NODES = registry().nodes;
 
 describe("navigation", () => {
   it("reaches all ten screens on phones (bottom bar + More) and on desktop (rail)", () => {

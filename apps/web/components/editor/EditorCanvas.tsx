@@ -19,7 +19,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/icons";
-import { CATEGORY_COLORS, NODE_BY_TYPE, type CatalogNode } from "@/lib/catalog";
+import { CATEGORY_COLORS, nodeSpec } from "@/lib/nodes/registry";
+import type { NodeSpec } from "@/lib/nodes/types";
 import type { LocalDraft } from "@/lib/offline/db";
 import {
   canConnect,
@@ -33,7 +34,7 @@ import {
   type FlowNode,
 } from "@/lib/workflow/convert";
 import { History } from "@/lib/workflow/history";
-import type { WorkflowDoc } from "@/lib/workflow/types";
+import type { WfNode, WorkflowDoc } from "@/lib/workflow/types";
 import { useUi } from "@/stores/ui";
 
 import { ContextMenu, type MenuItem } from "./ContextMenu";
@@ -41,6 +42,7 @@ import { EditorTopBar, type OverflowItem } from "./EditorTopBar";
 import { ConflictSheet, RenameNodeSheet } from "./EditorSheets";
 import { NodeDrawer } from "./NodeDrawer";
 import { SelectionBar, type BarAction } from "./SelectionBar";
+import { NodeConfigPanel } from "@/components/node-config/NodeConfigPanel";
 import { useAutosave } from "./useAutosave";
 import { useLongPress } from "./useLongPress";
 import { nodeTypes } from "./WorkflowNode";
@@ -177,6 +179,28 @@ export function EditorCanvas({ draft, readOnly }: { draft: LocalDraft; readOnly:
   const [drawer, setDrawer] = useState<{ at?: { x: number; y: number }; after?: string } | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [menu, setMenu] = useState<Menu | null>(null);
+
+  // ---------- node settings ----------
+  const [configId, setConfigId] = useState<string | null>(null);
+  // One undo step per settings session: snapshot before the first edit only.
+  const configRecorded = useRef(false);
+  const openConfig = useCallback((id: string) => {
+    configRecorded.current = false;
+    setMenu(null);
+    setConfigId(id);
+  }, []);
+  const closeConfig = useCallback(() => setConfigId(null), []);
+  const changeConfig = useCallback(
+    (wf: WfNode) => {
+      if (!configRecorded.current) {
+        configRecorded.current = true;
+        record();
+      }
+      setNodes((cur) => cur.map((n) => (n.id === wf.id ? { ...n, data: { wf } } : n)));
+    },
+    [record],
+  );
+
   const closeMenu = useCallback(() => setMenu(null), []);
 
   const viewCenter = () => {
@@ -186,7 +210,7 @@ export function EditorCanvas({ draft, readOnly }: { draft: LocalDraft; readOnly:
   };
 
   const addNode = useCallback(
-    (spec: CatalogNode, at?: { x: number; y: number }, afterId?: string) => {
+    (spec: NodeSpec, at?: { x: number; y: number }, afterId?: string) => {
       const { nodes: ns } = graph.current;
       const wf = createNode(spec.type, ns.map((n) => n.data.wf.name));
       const after = afterId ? ns.find((n) => n.id === afterId) : undefined;
@@ -200,7 +224,7 @@ export function EditorCanvas({ draft, readOnly }: { draft: LocalDraft; readOnly:
       record();
       setNodes((cur) => [...cur.map((n) => ({ ...n, selected: false })), { id: wf.id, type: "workflow", position, data: { wf }, selected: true }]);
       if (after) {
-        const conn = { source: after.id, sourceHandle: NODE_BY_TYPE[after.data.wf.type]?.outputs[0] ?? "main", target: wf.id, targetHandle: "main" };
+        const conn = { source: after.id, sourceHandle: nodeSpec(after.data.wf.type)?.outputs[0] ?? "main", target: wf.id, targetHandle: "main" };
         if (spec.inputs.length && conn.sourceHandle) setEdges((es) => [...es, { id: newId("e"), ...conn }]);
       }
       // Bring the new node (and the one it follows) into view; a node placed by long-press already is.
@@ -323,11 +347,13 @@ export function EditorCanvas({ draft, readOnly }: { draft: LocalDraft; readOnly:
     const ids = node.selected && selectedIds.length > 1 ? selectedIds : [node.id];
     const many = ids.length > 1;
     const allDisabled = nodes.filter((n) => ids.includes(n.id)).every((n) => n.data.wf.disabled);
-    if (readOnly) return { title: node.data.wf.name, items: [] };
+    const settingsItem: MenuItem = { label: readOnly ? "View settings" : "Open settings", icon: "settings", run: () => openConfig(node.id) };
+    if (readOnly) return { title: node.data.wf.name, items: [settingsItem] };
     return {
       title: many ? `${ids.length} nodes` : node.data.wf.name,
       items: [
-        ...(!many && (NODE_BY_TYPE[node.data.wf.type]?.outputs.length ?? 1)
+        ...(!many ? [settingsItem] : []),
+        ...(!many && (nodeSpec(node.data.wf.type)?.outputs.length ?? 1)
           ? [{ label: "Add node after", icon: "plus" as const, run: () => setDrawer({ after: node.id }) }]
           : []),
         ...(!many ? [{ label: "Rename", icon: "edit" as const, run: () => setRenaming(node.id) }] : []),
@@ -363,7 +389,7 @@ export function EditorCanvas({ draft, readOnly }: { draft: LocalDraft; readOnly:
 
   // ---------- keyboard shortcuts ----------
   useEffect(() => {
-    if (readOnly) return;
+    if (readOnly || configId) return; // the settings panel owns the keyboard while open
     const onKey = (e: KeyboardEvent) => {
       if (isTyping(e)) return;
       const mod = e.ctrlKey || e.metaKey;
@@ -383,6 +409,12 @@ export function EditorCanvas({ draft, readOnly }: { draft: LocalDraft; readOnly:
       } else if (mod && k === "s") {
         e.preventDefault();
         void save.flush();
+      } else if (!mod && k === "enter") {
+        const sel = graph.current.nodes.filter((n) => n.selected);
+        if (sel.length === 1 && !(e.target as Element | null)?.closest?.("button, a, [role=dialog], [role=menu]")) {
+          e.preventDefault();
+          openConfig(sel[0].id);
+        }
       } else if (!mod && k === "n") {
         e.preventDefault();
         const sel = graph.current.nodes.filter((n) => n.selected);
@@ -391,7 +423,7 @@ export function EditorCanvas({ draft, readOnly }: { draft: LocalDraft; readOnly:
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [readOnly, undo, redo, duplicate, selectAll, save]);
+  }, [readOnly, configId, undo, redo, duplicate, selectAll, save, openConfig]);
 
   // ---------- render ----------
   const overflow: OverflowItem[] = [
@@ -404,7 +436,8 @@ export function EditorCanvas({ draft, readOnly }: { draft: LocalDraft; readOnly:
   const single = selectedIds.length === 1 ? nodes.find((n) => n.id === selectedIds[0]) : undefined;
   const allSelectedDisabled = selectedIds.length > 0 && nodes.filter((n) => n.selected).every((n) => n.data.wf.disabled);
   const barActions: BarAction[] = [
-    ...(single && (NODE_BY_TYPE[single.data.wf.type]?.outputs.length ?? 1)
+    ...(single ? [{ label: "Settings", icon: "settings" as const, run: () => openConfig(single.id) }] : []),
+    ...(single && (nodeSpec(single.data.wf.type)?.outputs.length ?? 1)
       ? [{ label: "Add after", icon: "plus" as const, run: () => setDrawer({ after: single.id }) }]
       : []),
     ...(single ? [{ label: "Rename", icon: "edit" as const, run: () => setRenaming(single.id) }] : []),
@@ -413,6 +446,7 @@ export function EditorCanvas({ draft, readOnly }: { draft: LocalDraft; readOnly:
     { label: "Delete", icon: "trash", danger: true, run: () => remove(selectedIds) },
   ];
 
+  const configNode = configId ? nodes.find((n) => n.id === configId) : undefined;
   const renamingNode = renaming ? nodes.find((n) => n.id === renaming) : undefined;
   const afterNode = drawer?.after ? nodes.find((n) => n.id === drawer.after) : undefined;
 
@@ -455,6 +489,7 @@ export function EditorCanvas({ draft, readOnly }: { draft: LocalDraft; readOnly:
             setViewTick((t) => t + 1);
           }}
           onPaneClick={() => setMenu(null)}
+          onNodeDoubleClick={(_, n) => openConfig(n.id)}
           defaultViewport={initial.viewport}
           defaultEdgeOptions={defaultEdgeOptions}
           nodesDraggable={!readOnly}
@@ -476,7 +511,7 @@ export function EditorCanvas({ draft, readOnly }: { draft: LocalDraft; readOnly:
               zoomable
               position="bottom-right"
               nodeColor={(n) => {
-                const spec = NODE_BY_TYPE[(n as FlowNode).data.wf.type];
+                const spec = nodeSpec((n as FlowNode).data.wf.type);
                 return spec ? CATEGORY_COLORS[spec.category] : "#888";
               }}
             />
@@ -517,6 +552,17 @@ export function EditorCanvas({ draft, readOnly }: { draft: LocalDraft; readOnly:
           </div>
         )}
       </div>
+
+      {configNode && (
+        <NodeConfigPanel
+          key={configNode.id}
+          node={configNode.data.wf}
+          otherNames={nodes.filter((n) => n.id !== configNode.id).map((n) => n.data.wf.name)}
+          readOnly={readOnly}
+          onChange={changeConfig}
+          onClose={closeConfig}
+        />
+      )}
 
       {menu && <ContextMenu x={menu.x} y={menu.y} title={menu.title} items={menu.items} onClose={closeMenu} />}
 

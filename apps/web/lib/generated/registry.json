@@ -1,0 +1,5834 @@
+{
+ "version": "b8b8d49c957e5ab2",
+ "nodes": [
+  {
+   "type": "trigger.manual",
+   "typeVersion": 1,
+   "name": "Manual",
+   "category": "trigger",
+   "description": "Start a run by tapping Run.",
+   "phase": 6,
+   "inputs": [],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "testData",
+     "label": "Test data",
+     "kind": "json",
+     "required": false,
+     "default": {},
+     "help": "Item passed to the next node when you run manually.",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "trigger.schedule",
+   "typeVersion": 1,
+   "name": "Schedule",
+   "category": "trigger",
+   "description": "Run on a cron schedule or fixed interval.",
+   "phase": 6,
+   "inputs": [],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "mode",
+     "label": "Run",
+     "kind": "select",
+     "required": true,
+     "default": "interval",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "interval",
+       "label": "Every fixed interval"
+      },
+      {
+       "value": "cron",
+       "label": "On a cron schedule"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "every",
+     "label": "Every",
+     "kind": "integer",
+     "required": true,
+     "default": 15,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 10000.0,
+     "expressions": true,
+     "showIf": {
+      "field": "mode",
+      "in": [
+       "interval"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "unit",
+     "label": "Unit",
+     "kind": "select",
+     "required": true,
+     "default": "minutes",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "minutes",
+       "label": "minutes"
+      },
+      {
+       "value": "hours",
+       "label": "hours"
+      },
+      {
+       "value": "days",
+       "label": "days"
+      }
+     ],
+     "expressions": true,
+     "showIf": {
+      "field": "mode",
+      "in": [
+       "interval"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "cron",
+     "label": "Cron expression",
+     "kind": "string",
+     "required": true,
+     "help": "Five fields: minute hour day-of-month month day-of-week. Example: 0 9 * * 1-5 (09:00 on weekdays).",
+     "placeholder": "0 9 * * 1-5",
+     "options": [],
+     "pattern": "^\\s*(\\S+\\s+){4}\\S+\\s*$",
+     "patternMessage": "A cron expression has five fields.",
+     "expressions": false,
+     "showIf": {
+      "field": "mode",
+      "in": [
+       "cron"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "timezone",
+     "label": "Time zone",
+     "kind": "string",
+     "required": false,
+     "default": "UTC",
+     "help": "",
+     "placeholder": "Asia/Kolkata",
+     "options": [],
+     "pattern": "^[A-Za-z_]+(/[A-Za-z0-9_+-]+)*$",
+     "patternMessage": "Use an IANA time zone name, such as Asia/Kolkata.",
+     "expressions": false,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "trigger.webhook",
+   "typeVersion": 1,
+   "name": "Webhook",
+   "category": "trigger",
+   "description": "Run when a signed HTTP request arrives.",
+   "phase": 6,
+   "inputs": [],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "method",
+     "label": "HTTP method",
+     "kind": "select",
+     "required": true,
+     "default": "POST",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "POST",
+       "label": "POST"
+      },
+      {
+       "value": "GET",
+       "label": "GET"
+      },
+      {
+       "value": "PUT",
+       "label": "PUT"
+      },
+      {
+       "value": "PATCH",
+       "label": "PATCH"
+      },
+      {
+       "value": "DELETE",
+       "label": "DELETE"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "respond",
+     "label": "Respond",
+     "kind": "select",
+     "required": false,
+     "default": "immediately",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "immediately",
+       "label": "Immediately with 202 Accepted"
+      },
+      {
+       "value": "responseNode",
+       "label": "From a Webhook Response node"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "verify",
+     "label": "Verify requests",
+     "kind": "select",
+     "required": false,
+     "default": "hmac",
+     "help": "The URL and signing secret are created on the server when you activate the workflow.",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "hmac",
+       "label": "HMAC-SHA256 signature (recommended)"
+      },
+      {
+       "value": "none",
+       "label": "No verification"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "trigger.file_upload",
+   "typeVersion": 1,
+   "name": "File Upload",
+   "category": "trigger",
+   "description": "Run when a file is uploaded from your phone.",
+   "phase": 7,
+   "inputs": [],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "accept",
+     "label": "Accepted file types",
+     "kind": "multiselect",
+     "required": false,
+     "default": [
+      "application/pdf"
+     ],
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "application/pdf",
+       "label": "PDF"
+      },
+      {
+       "value": "image/*",
+       "label": "Images"
+      },
+      {
+       "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+       "label": "Excel (.xlsx)"
+      },
+      {
+       "value": "text/csv",
+       "label": "CSV"
+      },
+      {
+       "value": "*/*",
+       "label": "Any file"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "maxSizeMb",
+     "label": "Max size (MB)",
+     "kind": "integer",
+     "required": false,
+     "default": 20,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 100.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "multiple",
+     "label": "Allow several files at once",
+     "kind": "boolean",
+     "required": false,
+     "default": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "trigger.email",
+   "typeVersion": 1,
+   "name": "Email",
+   "category": "trigger",
+   "description": "Run when a matching email arrives (IMAP).",
+   "phase": 10,
+   "inputs": [],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "folder",
+     "label": "Folder",
+     "kind": "string",
+     "required": false,
+     "default": "INBOX",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "fromFilter",
+     "label": "Only from",
+     "kind": "string",
+     "required": false,
+     "help": "",
+     "placeholder": "invoices@supplier.com",
+     "options": [],
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "subjectContains",
+     "label": "Subject contains",
+     "kind": "string",
+     "required": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "pollMinutes",
+     "label": "Check every (minutes)",
+     "kind": "integer",
+     "required": false,
+     "default": 5,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 1440.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "downloadAttachments",
+     "label": "Download attachments",
+     "kind": "boolean",
+     "required": false,
+     "default": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "markRead",
+     "label": "Mark as read",
+     "kind": "boolean",
+     "required": false,
+     "default": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "imap",
+     "label": "Mailbox",
+     "types": [
+      "imap"
+     ],
+     "required": true
+    }
+   ],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "ai.agent",
+   "typeVersion": 1,
+   "name": "AI Agent",
+   "category": "ai",
+   "description": "Reason over a task with tools, memory and a knowledge base.",
+   "phase": 9,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "agentId",
+     "label": "Saved agent",
+     "kind": "string",
+     "required": false,
+     "help": "Leave empty to define the agent here. Saved agents arrive in Phase 9.",
+     "placeholder": "",
+     "options": [],
+     "pattern": "^[0-9a-fA-F-]{36}$",
+     "patternMessage": "Pick an agent from the AI Agents screen.",
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "provider",
+     "label": "Provider",
+     "kind": "select",
+     "required": true,
+     "default": "openai",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "openai",
+       "label": "OpenAI"
+      },
+      {
+       "value": "gemini",
+       "label": "Google Gemini"
+      },
+      {
+       "value": "claude",
+       "label": "Anthropic Claude"
+      },
+      {
+       "value": "deepseek",
+       "label": "DeepSeek"
+      },
+      {
+       "value": "ollama",
+       "label": "Ollama (self-hosted)"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "model",
+     "label": "Model",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "Model id from your provider",
+     "options": [],
+     "maxLength": 200,
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "instructions",
+     "label": "Instructions",
+     "kind": "text",
+     "required": true,
+     "help": "",
+     "placeholder": "You are a research assistant. Use the tools to...",
+     "options": [],
+     "maxLength": 20000,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "task",
+     "label": "Task",
+     "kind": "text",
+     "required": true,
+     "default": "{{ $json.text }}",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "tools",
+     "label": "Tools",
+     "kind": "multiselect",
+     "required": false,
+     "default": [],
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "http",
+       "label": "HTTP requests"
+      },
+      {
+       "value": "knowledge",
+       "label": "Knowledge base search"
+      },
+      {
+       "value": "calculator",
+       "label": "Calculator"
+      },
+      {
+       "value": "workflow",
+       "label": "Run another workflow"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "memory",
+     "label": "Memory",
+     "kind": "select",
+     "required": false,
+     "default": "none",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "none",
+       "label": "None"
+      },
+      {
+       "value": "window",
+       "label": "Last N messages"
+      },
+      {
+       "value": "summary",
+       "label": "Running summary"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "memoryWindow",
+     "label": "Messages to remember",
+     "kind": "integer",
+     "required": false,
+     "default": 10,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 100.0,
+     "expressions": true,
+     "showIf": {
+      "field": "memory",
+      "in": [
+       "window"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "sessionKey",
+     "label": "Conversation key",
+     "kind": "string",
+     "required": false,
+     "default": "{{ $json.chatId }}",
+     "help": "Messages with the same key share memory, for example one per chat.",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "memory",
+      "notIn": [
+       "none"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "maxIterations",
+     "label": "Max tool steps",
+     "kind": "integer",
+     "required": false,
+     "default": 8,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 50.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "maxTokens",
+     "label": "Token budget per run",
+     "kind": "integer",
+     "required": false,
+     "default": 20000,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 100.0,
+     "max": 2000000.0,
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "openai",
+     "label": "OpenAI account",
+     "types": [
+      "openai_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "openai"
+      ]
+     }
+    },
+    {
+     "key": "gemini",
+     "label": "Gemini account",
+     "types": [
+      "gemini_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "gemini"
+      ]
+     }
+    },
+    {
+     "key": "claude",
+     "label": "Claude account",
+     "types": [
+      "anthropic_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "claude"
+      ]
+     }
+    },
+    {
+     "key": "deepseek",
+     "label": "DeepSeek account",
+     "types": [
+      "deepseek_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "deepseek"
+      ]
+     }
+    },
+    {
+     "key": "ollama",
+     "label": "Ollama account",
+     "types": [
+      "ollama_server"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "ollama"
+      ]
+     }
+    }
+   ],
+   "defaultTimeoutSeconds": 600,
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "ai.openai",
+   "typeVersion": 1,
+   "name": "OpenAI",
+   "category": "ai",
+   "description": "Prompt an OpenAI model, with optional structured output.",
+   "phase": 8,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "model",
+     "label": "Model",
+     "kind": "string",
+     "required": true,
+     "help": "The model id from your provider. The provider bills your account for each call.",
+     "placeholder": "Model id from platform.openai.com/docs/models",
+     "options": [],
+     "maxLength": 200,
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "systemPrompt",
+     "label": "System prompt",
+     "kind": "text",
+     "required": false,
+     "help": "",
+     "placeholder": "You are a helpful assistant that...",
+     "options": [],
+     "maxLength": 20000,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "prompt",
+     "label": "Prompt",
+     "kind": "text",
+     "required": true,
+     "help": "",
+     "placeholder": "Summarise this email: {{ $json.body }}",
+     "options": [],
+     "maxLength": 50000,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "temperature",
+     "label": "Temperature",
+     "kind": "number",
+     "required": false,
+     "default": 0.7,
+     "help": "Lower is more predictable, higher is more creative.",
+     "placeholder": "",
+     "options": [],
+     "min": 0.0,
+     "max": 2.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "maxTokens",
+     "label": "Max output tokens",
+     "kind": "integer",
+     "required": false,
+     "default": 1024,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 200000.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "responseFormat",
+     "label": "Response format",
+     "kind": "select",
+     "required": false,
+     "default": "text",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "text",
+       "label": "Text"
+      },
+      {
+       "value": "json",
+       "label": "JSON object"
+      },
+      {
+       "value": "json_schema",
+       "label": "JSON matching a schema"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "jsonSchema",
+     "label": "JSON schema",
+     "kind": "json",
+     "required": true,
+     "help": "",
+     "placeholder": "{\"type\": \"object\", \"properties\": {\"total\": {\"type\": \"number\"}}}",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "responseFormat",
+      "in": [
+       "json_schema"
+      ]
+     },
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "openai",
+     "label": "OpenAI account",
+     "types": [
+      "openai_api"
+     ],
+     "required": true
+    }
+   ],
+   "defaultTimeoutSeconds": 120,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "ai.gemini",
+   "typeVersion": 1,
+   "name": "Gemini",
+   "category": "ai",
+   "description": "Prompt a Google Gemini model.",
+   "phase": 8,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "model",
+     "label": "Model",
+     "kind": "string",
+     "required": true,
+     "help": "The model id from your provider. The provider bills your account for each call.",
+     "placeholder": "Model id from ai.google.dev/gemini-api/docs/models",
+     "options": [],
+     "maxLength": 200,
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "systemPrompt",
+     "label": "System prompt",
+     "kind": "text",
+     "required": false,
+     "help": "",
+     "placeholder": "You are a helpful assistant that...",
+     "options": [],
+     "maxLength": 20000,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "prompt",
+     "label": "Prompt",
+     "kind": "text",
+     "required": true,
+     "help": "",
+     "placeholder": "Summarise this email: {{ $json.body }}",
+     "options": [],
+     "maxLength": 50000,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "temperature",
+     "label": "Temperature",
+     "kind": "number",
+     "required": false,
+     "default": 0.7,
+     "help": "Lower is more predictable, higher is more creative.",
+     "placeholder": "",
+     "options": [],
+     "min": 0.0,
+     "max": 2.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "maxTokens",
+     "label": "Max output tokens",
+     "kind": "integer",
+     "required": false,
+     "default": 1024,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 200000.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "responseFormat",
+     "label": "Response format",
+     "kind": "select",
+     "required": false,
+     "default": "text",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "text",
+       "label": "Text"
+      },
+      {
+       "value": "json",
+       "label": "JSON object"
+      },
+      {
+       "value": "json_schema",
+       "label": "JSON matching a schema"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "jsonSchema",
+     "label": "JSON schema",
+     "kind": "json",
+     "required": true,
+     "help": "",
+     "placeholder": "{\"type\": \"object\", \"properties\": {\"total\": {\"type\": \"number\"}}}",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "responseFormat",
+      "in": [
+       "json_schema"
+      ]
+     },
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "gemini",
+     "label": "Gemini account",
+     "types": [
+      "gemini_api"
+     ],
+     "required": true
+    }
+   ],
+   "defaultTimeoutSeconds": 120,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "ai.claude",
+   "typeVersion": 1,
+   "name": "Claude",
+   "category": "ai",
+   "description": "Prompt an Anthropic Claude model.",
+   "phase": 8,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "model",
+     "label": "Model",
+     "kind": "string",
+     "required": true,
+     "default": "claude-sonnet-5-5",
+     "help": "The model id from your provider. The provider bills your account for each call.",
+     "placeholder": "claude-sonnet-5-5",
+     "options": [],
+     "maxLength": 200,
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "systemPrompt",
+     "label": "System prompt",
+     "kind": "text",
+     "required": false,
+     "help": "",
+     "placeholder": "You are a helpful assistant that...",
+     "options": [],
+     "maxLength": 20000,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "prompt",
+     "label": "Prompt",
+     "kind": "text",
+     "required": true,
+     "help": "",
+     "placeholder": "Summarise this email: {{ $json.body }}",
+     "options": [],
+     "maxLength": 50000,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "temperature",
+     "label": "Temperature",
+     "kind": "number",
+     "required": false,
+     "default": 0.7,
+     "help": "Lower is more predictable, higher is more creative.",
+     "placeholder": "",
+     "options": [],
+     "min": 0.0,
+     "max": 2.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "maxTokens",
+     "label": "Max output tokens",
+     "kind": "integer",
+     "required": false,
+     "default": 1024,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 200000.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "responseFormat",
+     "label": "Response format",
+     "kind": "select",
+     "required": false,
+     "default": "text",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "text",
+       "label": "Text"
+      },
+      {
+       "value": "json",
+       "label": "JSON object"
+      },
+      {
+       "value": "json_schema",
+       "label": "JSON matching a schema"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "jsonSchema",
+     "label": "JSON schema",
+     "kind": "json",
+     "required": true,
+     "help": "",
+     "placeholder": "{\"type\": \"object\", \"properties\": {\"total\": {\"type\": \"number\"}}}",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "responseFormat",
+      "in": [
+       "json_schema"
+      ]
+     },
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "claude",
+     "label": "Claude account",
+     "types": [
+      "anthropic_api"
+     ],
+     "required": true
+    }
+   ],
+   "defaultTimeoutSeconds": 120,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "ai.deepseek",
+   "typeVersion": 1,
+   "name": "DeepSeek",
+   "category": "ai",
+   "description": "Prompt a DeepSeek model.",
+   "phase": 8,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "model",
+     "label": "Model",
+     "kind": "string",
+     "required": true,
+     "help": "The model id from your provider. The provider bills your account for each call.",
+     "placeholder": "deepseek-chat",
+     "options": [],
+     "maxLength": 200,
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "systemPrompt",
+     "label": "System prompt",
+     "kind": "text",
+     "required": false,
+     "help": "",
+     "placeholder": "You are a helpful assistant that...",
+     "options": [],
+     "maxLength": 20000,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "prompt",
+     "label": "Prompt",
+     "kind": "text",
+     "required": true,
+     "help": "",
+     "placeholder": "Summarise this email: {{ $json.body }}",
+     "options": [],
+     "maxLength": 50000,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "temperature",
+     "label": "Temperature",
+     "kind": "number",
+     "required": false,
+     "default": 0.7,
+     "help": "Lower is more predictable, higher is more creative.",
+     "placeholder": "",
+     "options": [],
+     "min": 0.0,
+     "max": 2.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "maxTokens",
+     "label": "Max output tokens",
+     "kind": "integer",
+     "required": false,
+     "default": 1024,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 200000.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "responseFormat",
+     "label": "Response format",
+     "kind": "select",
+     "required": false,
+     "default": "text",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "text",
+       "label": "Text"
+      },
+      {
+       "value": "json",
+       "label": "JSON object"
+      },
+      {
+       "value": "json_schema",
+       "label": "JSON matching a schema"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "jsonSchema",
+     "label": "JSON schema",
+     "kind": "json",
+     "required": true,
+     "help": "",
+     "placeholder": "{\"type\": \"object\", \"properties\": {\"total\": {\"type\": \"number\"}}}",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "responseFormat",
+      "in": [
+       "json_schema"
+      ]
+     },
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "deepseek",
+     "label": "DeepSeek account",
+     "types": [
+      "deepseek_api"
+     ],
+     "required": true
+    }
+   ],
+   "defaultTimeoutSeconds": 120,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "ai.ollama",
+   "typeVersion": 1,
+   "name": "Ollama",
+   "category": "ai",
+   "description": "Prompt a model on your own Ollama server.",
+   "phase": 8,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "model",
+     "label": "Model",
+     "kind": "string",
+     "required": true,
+     "help": "The model id from your provider. The provider bills your account for each call.",
+     "placeholder": "llama3.2",
+     "options": [],
+     "maxLength": 200,
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "systemPrompt",
+     "label": "System prompt",
+     "kind": "text",
+     "required": false,
+     "help": "",
+     "placeholder": "You are a helpful assistant that...",
+     "options": [],
+     "maxLength": 20000,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "prompt",
+     "label": "Prompt",
+     "kind": "text",
+     "required": true,
+     "help": "",
+     "placeholder": "Summarise this email: {{ $json.body }}",
+     "options": [],
+     "maxLength": 50000,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "temperature",
+     "label": "Temperature",
+     "kind": "number",
+     "required": false,
+     "default": 0.7,
+     "help": "Lower is more predictable, higher is more creative.",
+     "placeholder": "",
+     "options": [],
+     "min": 0.0,
+     "max": 2.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "maxTokens",
+     "label": "Max output tokens",
+     "kind": "integer",
+     "required": false,
+     "default": 1024,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 200000.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "responseFormat",
+     "label": "Response format",
+     "kind": "select",
+     "required": false,
+     "default": "text",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "text",
+       "label": "Text"
+      },
+      {
+       "value": "json",
+       "label": "JSON object"
+      },
+      {
+       "value": "json_schema",
+       "label": "JSON matching a schema"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "jsonSchema",
+     "label": "JSON schema",
+     "kind": "json",
+     "required": true,
+     "help": "",
+     "placeholder": "{\"type\": \"object\", \"properties\": {\"total\": {\"type\": \"number\"}}}",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "responseFormat",
+      "in": [
+       "json_schema"
+      ]
+     },
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "ollama",
+     "label": "Ollama account",
+     "types": [
+      "ollama_server"
+     ],
+     "required": true
+    }
+   ],
+   "defaultTimeoutSeconds": 120,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "ai.classifier",
+   "typeVersion": 1,
+   "name": "AI Classifier",
+   "category": "ai",
+   "description": "Sort items into categories you define.",
+   "phase": 8,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "category1",
+    "category2",
+    "category3",
+    "other"
+   ],
+   "parameters": [
+    {
+     "key": "provider",
+     "label": "Provider",
+     "kind": "select",
+     "required": true,
+     "default": "openai",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "openai",
+       "label": "OpenAI"
+      },
+      {
+       "value": "gemini",
+       "label": "Google Gemini"
+      },
+      {
+       "value": "claude",
+       "label": "Anthropic Claude"
+      },
+      {
+       "value": "deepseek",
+       "label": "DeepSeek"
+      },
+      {
+       "value": "ollama",
+       "label": "Ollama (self-hosted)"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "model",
+     "label": "Model",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "Model id from your provider",
+     "options": [],
+     "maxLength": 200,
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "text",
+     "label": "Text to classify",
+     "kind": "string",
+     "required": true,
+     "default": "{{ $json.text }}",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "categories",
+     "label": "Categories",
+     "kind": "collection",
+     "required": true,
+     "help": "Category 1 goes to the first output, and so on. Anything else goes to Other.",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": [
+      {
+       "key": "name",
+       "label": "Name",
+       "kind": "string",
+       "required": true,
+       "help": "",
+       "placeholder": "",
+       "options": [],
+       "maxLength": 80,
+       "expressions": false,
+       "fields": []
+      },
+      {
+       "key": "description",
+       "label": "Description",
+       "kind": "string",
+       "required": false,
+       "help": "",
+       "placeholder": "",
+       "options": [],
+       "maxLength": 500,
+       "expressions": false,
+       "fields": []
+      }
+     ],
+     "minItems": 1,
+     "maxItems": 3
+    }
+   ],
+   "credentials": [
+    {
+     "key": "openai",
+     "label": "OpenAI account",
+     "types": [
+      "openai_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "openai"
+      ]
+     }
+    },
+    {
+     "key": "gemini",
+     "label": "Gemini account",
+     "types": [
+      "gemini_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "gemini"
+      ]
+     }
+    },
+    {
+     "key": "claude",
+     "label": "Claude account",
+     "types": [
+      "anthropic_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "claude"
+      ]
+     }
+    },
+    {
+     "key": "deepseek",
+     "label": "DeepSeek account",
+     "types": [
+      "deepseek_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "deepseek"
+      ]
+     }
+    },
+    {
+     "key": "ollama",
+     "label": "Ollama account",
+     "types": [
+      "ollama_server"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "ollama"
+      ]
+     }
+    }
+   ],
+   "defaultTimeoutSeconds": 120,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "ai.summarizer",
+   "typeVersion": 1,
+   "name": "AI Summarizer",
+   "category": "ai",
+   "description": "Condense long text into a summary.",
+   "phase": 8,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "provider",
+     "label": "Provider",
+     "kind": "select",
+     "required": true,
+     "default": "openai",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "openai",
+       "label": "OpenAI"
+      },
+      {
+       "value": "gemini",
+       "label": "Google Gemini"
+      },
+      {
+       "value": "claude",
+       "label": "Anthropic Claude"
+      },
+      {
+       "value": "deepseek",
+       "label": "DeepSeek"
+      },
+      {
+       "value": "ollama",
+       "label": "Ollama (self-hosted)"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "model",
+     "label": "Model",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "Model id from your provider",
+     "options": [],
+     "maxLength": 200,
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "text",
+     "label": "Text",
+     "kind": "string",
+     "required": true,
+     "default": "{{ $json.text }}",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "style",
+     "label": "Style",
+     "kind": "select",
+     "required": false,
+     "default": "paragraph",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "paragraph",
+       "label": "Paragraph"
+      },
+      {
+       "value": "bullets",
+       "label": "Bullet points"
+      },
+      {
+       "value": "tldr",
+       "label": "One line"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "maxWords",
+     "label": "Max words",
+     "kind": "integer",
+     "required": false,
+     "default": 150,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 10.0,
+     "max": 5000.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "language",
+     "label": "Output language",
+     "kind": "string",
+     "required": false,
+     "default": "Same as input",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": false,
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "openai",
+     "label": "OpenAI account",
+     "types": [
+      "openai_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "openai"
+      ]
+     }
+    },
+    {
+     "key": "gemini",
+     "label": "Gemini account",
+     "types": [
+      "gemini_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "gemini"
+      ]
+     }
+    },
+    {
+     "key": "claude",
+     "label": "Claude account",
+     "types": [
+      "anthropic_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "claude"
+      ]
+     }
+    },
+    {
+     "key": "deepseek",
+     "label": "DeepSeek account",
+     "types": [
+      "deepseek_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "deepseek"
+      ]
+     }
+    },
+    {
+     "key": "ollama",
+     "label": "Ollama account",
+     "types": [
+      "ollama_server"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "ollama"
+      ]
+     }
+    }
+   ],
+   "defaultTimeoutSeconds": 180,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "ai.image_understanding",
+   "typeVersion": 1,
+   "name": "Image Understanding",
+   "category": "ai",
+   "description": "Describe or extract data from images.",
+   "phase": 8,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "provider",
+     "label": "Provider",
+     "kind": "select",
+     "required": true,
+     "default": "openai",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "openai",
+       "label": "OpenAI"
+      },
+      {
+       "value": "gemini",
+       "label": "Google Gemini"
+      },
+      {
+       "value": "claude",
+       "label": "Anthropic Claude"
+      },
+      {
+       "value": "deepseek",
+       "label": "DeepSeek"
+      },
+      {
+       "value": "ollama",
+       "label": "Ollama (self-hosted)"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "model",
+     "label": "Model",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "Model id from your provider",
+     "options": [],
+     "maxLength": 200,
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "binaryProperty",
+     "label": "Image field",
+     "kind": "string",
+     "required": true,
+     "default": "file",
+     "help": "Name of the incoming item's file field.",
+     "placeholder": "",
+     "options": [],
+     "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+     "patternMessage": "Use letters, digits and underscores.",
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "instruction",
+     "label": "What to extract",
+     "kind": "text",
+     "required": true,
+     "default": "Describe this image.",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "jsonSchema",
+     "label": "Return JSON matching",
+     "kind": "json",
+     "required": false,
+     "help": "Optional. Leave empty for a text answer.",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "openai",
+     "label": "OpenAI account",
+     "types": [
+      "openai_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "openai"
+      ]
+     }
+    },
+    {
+     "key": "gemini",
+     "label": "Gemini account",
+     "types": [
+      "gemini_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "gemini"
+      ]
+     }
+    },
+    {
+     "key": "claude",
+     "label": "Claude account",
+     "types": [
+      "anthropic_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "claude"
+      ]
+     }
+    },
+    {
+     "key": "deepseek",
+     "label": "DeepSeek account",
+     "types": [
+      "deepseek_api"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "deepseek"
+      ]
+     }
+    },
+    {
+     "key": "ollama",
+     "label": "Ollama account",
+     "types": [
+      "ollama_server"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "provider",
+      "in": [
+       "ollama"
+      ]
+     }
+    }
+   ],
+   "defaultTimeoutSeconds": 180,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "data.excel_reader",
+   "typeVersion": 1,
+   "name": "Excel Reader",
+   "category": "data",
+   "description": "Read rows from .xlsx sheets.",
+   "phase": 7,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "binaryProperty",
+     "label": "Excel file field",
+     "kind": "string",
+     "required": true,
+     "default": "file",
+     "help": "Name of the incoming item's file field.",
+     "placeholder": "",
+     "options": [],
+     "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+     "patternMessage": "Use letters, digits and underscores.",
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "sheet",
+     "label": "Sheet",
+     "kind": "string",
+     "required": false,
+     "help": "Sheet name. Leave empty for the first sheet.",
+     "placeholder": "First sheet",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "range",
+     "label": "Cell range",
+     "kind": "string",
+     "required": false,
+     "help": "",
+     "placeholder": "A1:F500",
+     "options": [],
+     "pattern": "^[A-Za-z]{1,3}[0-9]+:[A-Za-z]{1,3}[0-9]+$",
+     "patternMessage": "Use a range such as A1:F500.",
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "headerRow",
+     "label": "First row is headers",
+     "kind": "boolean",
+     "required": false,
+     "default": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "skipEmpty",
+     "label": "Skip empty rows",
+     "kind": "boolean",
+     "required": false,
+     "default": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "data.excel_writer",
+   "typeVersion": 1,
+   "name": "Excel Writer",
+   "category": "data",
+   "description": "Write rows to a new or existing .xlsx file.",
+   "phase": 7,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "mode",
+     "label": "Write to",
+     "kind": "select",
+     "required": true,
+     "default": "new",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "new",
+       "label": "A new file"
+      },
+      {
+       "value": "append",
+       "label": "An incoming file (append rows)"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "binaryProperty",
+     "label": "Existing file field",
+     "kind": "string",
+     "required": true,
+     "default": "file",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": false,
+     "showIf": {
+      "field": "mode",
+      "in": [
+       "append"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "fileName",
+     "label": "File name",
+     "kind": "string",
+     "required": true,
+     "default": "output.xlsx",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "pattern": "^[^/\\\\]+\\.xlsx$",
+     "patternMessage": "End the name with .xlsx and don't use slashes.",
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "sheet",
+     "label": "Sheet",
+     "kind": "string",
+     "required": false,
+     "default": "Sheet1",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "maxLength": 31,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "columns",
+     "label": "Columns",
+     "kind": "list",
+     "required": false,
+     "help": "Fields to write, in order. Leave empty to write every field.",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "data.pdf_extractor",
+   "typeVersion": 1,
+   "name": "PDF Extractor",
+   "category": "data",
+   "description": "Pull text and tables out of PDFs.",
+   "phase": 7,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "binaryProperty",
+     "label": "PDF field",
+     "kind": "string",
+     "required": true,
+     "default": "file",
+     "help": "Name of the incoming item's file field.",
+     "placeholder": "",
+     "options": [],
+     "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+     "patternMessage": "Use letters, digits and underscores.",
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "extract",
+     "label": "Extract",
+     "kind": "multiselect",
+     "required": true,
+     "default": [
+      "text"
+     ],
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "text",
+       "label": "Text"
+      },
+      {
+       "value": "tables",
+       "label": "Tables"
+      },
+      {
+       "value": "metadata",
+       "label": "Metadata"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "pages",
+     "label": "Pages",
+     "kind": "string",
+     "required": false,
+     "help": "",
+     "placeholder": "All pages",
+     "options": [],
+     "pattern": "^\\s*\\d+(\\s*-\\s*\\d+)?(\\s*,\\s*\\d+(\\s*-\\s*\\d+)?)*\\s*$",
+     "patternMessage": "Use page numbers and ranges, such as 1-3, 5.",
+     "expressions": false,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "data.ocr",
+   "typeVersion": 1,
+   "name": "OCR",
+   "category": "data",
+   "description": "Read printed or handwritten text from images.",
+   "phase": 7,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "binaryProperty",
+     "label": "Image field",
+     "kind": "string",
+     "required": true,
+     "default": "file",
+     "help": "Name of the incoming item's file field.",
+     "placeholder": "",
+     "options": [],
+     "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+     "patternMessage": "Use letters, digits and underscores.",
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "languages",
+     "label": "Languages",
+     "kind": "multiselect",
+     "required": false,
+     "default": [
+      "eng"
+     ],
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "eng",
+       "label": "English"
+      },
+      {
+       "value": "hin",
+       "label": "Hindi"
+      },
+      {
+       "value": "tam",
+       "label": "Tamil"
+      },
+      {
+       "value": "tel",
+       "label": "Telugu"
+      },
+      {
+       "value": "ben",
+       "label": "Bengali"
+      },
+      {
+       "value": "mar",
+       "label": "Marathi"
+      },
+      {
+       "value": "spa",
+       "label": "Spanish"
+      },
+      {
+       "value": "fra",
+       "label": "French"
+      },
+      {
+       "value": "deu",
+       "label": "German"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "handwriting",
+     "label": "Handwriting",
+     "kind": "boolean",
+     "required": false,
+     "default": false,
+     "help": "Handwriting uses the image-understanding model instead of Tesseract.",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "data.csv_parser",
+   "typeVersion": 1,
+   "name": "CSV Parser",
+   "category": "data",
+   "description": "Turn CSV into items, or items into CSV.",
+   "phase": 7,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "operation",
+     "label": "Operation",
+     "kind": "select",
+     "required": true,
+     "default": "parse",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "parse",
+       "label": "CSV to items"
+      },
+      {
+       "value": "build",
+       "label": "Items to CSV"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "source",
+     "label": "CSV from",
+     "kind": "select",
+     "required": false,
+     "default": "file",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "file",
+       "label": "A file field"
+      },
+      {
+       "value": "text",
+       "label": "A text field"
+      }
+     ],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "parse"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "binaryProperty",
+     "label": "File field",
+     "kind": "string",
+     "required": true,
+     "default": "file",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": false,
+     "showIf": {
+      "field": "source",
+      "in": [
+       "file"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "text",
+     "label": "CSV text",
+     "kind": "string",
+     "required": true,
+     "default": "{{ $json.csv }}",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "source",
+      "in": [
+       "text"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "delimiter",
+     "label": "Delimiter",
+     "kind": "select",
+     "required": false,
+     "default": ",",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": ",",
+       "label": "Comma"
+      },
+      {
+       "value": ";",
+       "label": "Semicolon"
+      },
+      {
+       "value": "\t",
+       "label": "Tab"
+      },
+      {
+       "value": "|",
+       "label": "Pipe"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "headerRow",
+     "label": "First row is headers",
+     "kind": "boolean",
+     "required": false,
+     "default": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "data.json_parser",
+   "typeVersion": 1,
+   "name": "JSON Parser",
+   "category": "data",
+   "description": "Parse, pick and reshape JSON.",
+   "phase": 7,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "operation",
+     "label": "Operation",
+     "kind": "select",
+     "required": true,
+     "default": "parse",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "parse",
+       "label": "Parse a JSON string"
+      },
+      {
+       "value": "pick",
+       "label": "Pick fields"
+      },
+      {
+       "value": "map",
+       "label": "Map to new shape"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "text",
+     "label": "JSON text",
+     "kind": "string",
+     "required": true,
+     "default": "{{ $json.body }}",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "parse"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "fields",
+     "label": "Fields to keep",
+     "kind": "list",
+     "required": true,
+     "help": "",
+     "placeholder": "customer.email",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "pick"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "mapping",
+     "label": "New fields",
+     "kind": "keyvalue",
+     "required": true,
+     "help": "Each value can be an expression.",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "map"
+      ]
+     },
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "data.text_processor",
+   "typeVersion": 1,
+   "name": "Text Processor",
+   "category": "data",
+   "description": "Split, join, replace and format text.",
+   "phase": 7,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "operation",
+     "label": "Operation",
+     "kind": "select",
+     "required": true,
+     "default": "replace",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "replace",
+       "label": "Find and replace"
+      },
+      {
+       "value": "split",
+       "label": "Split into items"
+      },
+      {
+       "value": "join",
+       "label": "Join items"
+      },
+      {
+       "value": "case",
+       "label": "Change case"
+      },
+      {
+       "value": "trim",
+       "label": "Trim spaces"
+      },
+      {
+       "value": "template",
+       "label": "Fill a template"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "text",
+     "label": "Text",
+     "kind": "string",
+     "required": true,
+     "default": "{{ $json.text }}",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "notIn": [
+       "join",
+       "template"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "find",
+     "label": "Find",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "replace"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "replaceWith",
+     "label": "Replace with",
+     "kind": "string",
+     "required": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "replace"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "useRegex",
+     "label": "Find is a regular expression",
+     "kind": "boolean",
+     "required": false,
+     "default": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "replace"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "separator",
+     "label": "Separator",
+     "kind": "string",
+     "required": false,
+     "default": "\\n",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "split",
+       "join"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "field",
+     "label": "Field to join",
+     "kind": "string",
+     "required": false,
+     "default": "text",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": false,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "join"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "case",
+     "label": "Case",
+     "kind": "select",
+     "required": false,
+     "default": "lower",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "lower",
+       "label": "lowercase"
+      },
+      {
+       "value": "upper",
+       "label": "UPPERCASE"
+      },
+      {
+       "value": "title",
+       "label": "Title Case"
+      }
+     ],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "case"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "template",
+     "label": "Template",
+     "kind": "text",
+     "required": true,
+     "help": "",
+     "placeholder": "Hello {{ $json.name }}, your order {{ $json.id }} has shipped.",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "template"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "outputField",
+     "label": "Output field",
+     "kind": "string",
+     "required": false,
+     "default": "text",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$",
+     "patternMessage": "Use letters, digits, dots and underscores.",
+     "expressions": false,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "data.data_validator",
+   "typeVersion": 1,
+   "name": "Data Validator",
+   "category": "data",
+   "description": "Check items against rules and route failures.",
+   "phase": 7,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "valid",
+    "invalid"
+   ],
+   "parameters": [
+    {
+     "key": "rules",
+     "label": "Rules",
+     "kind": "collection",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": [
+      {
+       "key": "field",
+       "label": "Field",
+       "kind": "string",
+       "required": true,
+       "help": "",
+       "placeholder": "email",
+       "options": [],
+       "expressions": false,
+       "fields": []
+      },
+      {
+       "key": "check",
+       "label": "Check",
+       "kind": "select",
+       "required": true,
+       "default": "required",
+       "help": "",
+       "placeholder": "",
+       "options": [
+        {
+         "value": "required",
+         "label": "is present"
+        },
+        {
+         "value": "email",
+         "label": "is an email"
+        },
+        {
+         "value": "number",
+         "label": "is a number"
+        },
+        {
+         "value": "date",
+         "label": "is a date"
+        },
+        {
+         "value": "regex",
+         "label": "matches regex"
+        },
+        {
+         "value": "oneOf",
+         "label": "is one of"
+        },
+        {
+         "value": "range",
+         "label": "is within range"
+        }
+       ],
+       "expressions": true,
+       "fields": []
+      },
+      {
+       "key": "value",
+       "label": "Value",
+       "kind": "string",
+       "required": false,
+       "help": "Regex, comma-separated choices, or min,max for a range.",
+       "placeholder": "",
+       "options": [],
+       "expressions": false,
+       "showIf": {
+        "field": "check",
+        "in": [
+         "regex",
+         "oneOf",
+         "range"
+        ]
+       },
+       "fields": []
+      }
+     ],
+     "minItems": 1,
+     "maxItems": 50
+    },
+    {
+     "key": "addErrors",
+     "label": "Add an errors field to invalid items",
+     "kind": "boolean",
+     "required": false,
+     "default": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "logic.if",
+   "typeVersion": 1,
+   "name": "IF",
+   "category": "logic",
+   "description": "Send items down a true or false branch.",
+   "phase": 6,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "true",
+    "false"
+   ],
+   "parameters": [
+    {
+     "key": "conditions",
+     "label": "Conditions",
+     "kind": "collection",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": [
+      {
+       "key": "value",
+       "label": "Value",
+       "kind": "string",
+       "required": true,
+       "help": "Usually an expression that reads the incoming item.",
+       "placeholder": "{{ $json.status }}",
+       "options": [],
+       "expressions": true,
+       "fields": []
+      },
+      {
+       "key": "operator",
+       "label": "Operator",
+       "kind": "select",
+       "required": true,
+       "default": "equals",
+       "help": "",
+       "placeholder": "",
+       "options": [
+        {
+         "value": "equals",
+         "label": "is equal to"
+        },
+        {
+         "value": "notEquals",
+         "label": "is not equal to"
+        },
+        {
+         "value": "contains",
+         "label": "contains"
+        },
+        {
+         "value": "notContains",
+         "label": "does not contain"
+        },
+        {
+         "value": "startsWith",
+         "label": "starts with"
+        },
+        {
+         "value": "endsWith",
+         "label": "ends with"
+        },
+        {
+         "value": "gt",
+         "label": "is greater than"
+        },
+        {
+         "value": "gte",
+         "label": "is greater than or equal to"
+        },
+        {
+         "value": "lt",
+         "label": "is less than"
+        },
+        {
+         "value": "lte",
+         "label": "is less than or equal to"
+        },
+        {
+         "value": "isEmpty",
+         "label": "is empty"
+        },
+        {
+         "value": "isNotEmpty",
+         "label": "is not empty"
+        },
+        {
+         "value": "regex",
+         "label": "matches regex"
+        }
+       ],
+       "expressions": true,
+       "fields": []
+      },
+      {
+       "key": "compareTo",
+       "label": "Compare to",
+       "kind": "string",
+       "required": false,
+       "help": "",
+       "placeholder": "paid",
+       "options": [],
+       "expressions": true,
+       "showIf": {
+        "field": "operator",
+        "notIn": [
+         "isEmpty",
+         "isNotEmpty"
+        ]
+       },
+       "fields": []
+      }
+     ],
+     "minItems": 1,
+     "maxItems": 20
+    },
+    {
+     "key": "combine",
+     "label": "Combine conditions",
+     "kind": "select",
+     "required": false,
+     "default": "all",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "all",
+       "label": "All must match (AND)"
+      },
+      {
+       "value": "any",
+       "label": "Any can match (OR)"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "logic.switch",
+   "typeVersion": 1,
+   "name": "Switch",
+   "category": "logic",
+   "description": "Route items to one of several outputs.",
+   "phase": 6,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "case1",
+    "case2",
+    "case3",
+    "default"
+   ],
+   "parameters": [
+    {
+     "key": "cases",
+     "label": "Cases",
+     "kind": "collection",
+     "required": true,
+     "help": "Case 1 goes to the first output, and so on. The first matching case wins; items matching none go to Default.",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": [
+      {
+       "key": "value",
+       "label": "Value",
+       "kind": "string",
+       "required": true,
+       "help": "Usually an expression that reads the incoming item.",
+       "placeholder": "{{ $json.status }}",
+       "options": [],
+       "expressions": true,
+       "fields": []
+      },
+      {
+       "key": "operator",
+       "label": "Operator",
+       "kind": "select",
+       "required": true,
+       "default": "equals",
+       "help": "",
+       "placeholder": "",
+       "options": [
+        {
+         "value": "equals",
+         "label": "is equal to"
+        },
+        {
+         "value": "notEquals",
+         "label": "is not equal to"
+        },
+        {
+         "value": "contains",
+         "label": "contains"
+        },
+        {
+         "value": "notContains",
+         "label": "does not contain"
+        },
+        {
+         "value": "startsWith",
+         "label": "starts with"
+        },
+        {
+         "value": "endsWith",
+         "label": "ends with"
+        },
+        {
+         "value": "gt",
+         "label": "is greater than"
+        },
+        {
+         "value": "gte",
+         "label": "is greater than or equal to"
+        },
+        {
+         "value": "lt",
+         "label": "is less than"
+        },
+        {
+         "value": "lte",
+         "label": "is less than or equal to"
+        },
+        {
+         "value": "isEmpty",
+         "label": "is empty"
+        },
+        {
+         "value": "isNotEmpty",
+         "label": "is not empty"
+        },
+        {
+         "value": "regex",
+         "label": "matches regex"
+        }
+       ],
+       "expressions": true,
+       "fields": []
+      },
+      {
+       "key": "compareTo",
+       "label": "Compare to",
+       "kind": "string",
+       "required": false,
+       "help": "",
+       "placeholder": "paid",
+       "options": [],
+       "expressions": true,
+       "showIf": {
+        "field": "operator",
+        "notIn": [
+         "isEmpty",
+         "isNotEmpty"
+        ]
+       },
+       "fields": []
+      }
+     ],
+     "minItems": 1,
+     "maxItems": 3
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "logic.merge",
+   "typeVersion": 1,
+   "name": "Merge",
+   "category": "logic",
+   "description": "Wait for branches and combine their items.",
+   "phase": 6,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "mode",
+     "label": "Combine",
+     "kind": "select",
+     "required": true,
+     "default": "append",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "append",
+       "label": "Append all items"
+      },
+      {
+       "value": "byIndex",
+       "label": "Pair items by position"
+      },
+      {
+       "value": "byField",
+       "label": "Join on a matching field"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "field",
+     "label": "Match field",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "id",
+     "options": [],
+     "expressions": false,
+     "showIf": {
+      "field": "mode",
+      "in": [
+       "byField"
+      ]
+     },
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "logic.loop",
+   "typeVersion": 1,
+   "name": "Loop",
+   "category": "logic",
+   "description": "Process items in batches until done.",
+   "phase": 6,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "loop",
+    "done"
+   ],
+   "parameters": [
+    {
+     "key": "batchSize",
+     "label": "Batch size",
+     "kind": "integer",
+     "required": true,
+     "default": 10,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 1000.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "maxIterations",
+     "label": "Max iterations",
+     "kind": "integer",
+     "required": false,
+     "default": 1000,
+     "help": "A hard stop so a mistake can't loop forever.",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 100000.0,
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "logic.filter",
+   "typeVersion": 1,
+   "name": "Filter",
+   "category": "logic",
+   "description": "Keep only items that match a condition.",
+   "phase": 6,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "kept",
+    "discarded"
+   ],
+   "parameters": [
+    {
+     "key": "conditions",
+     "label": "Conditions",
+     "kind": "collection",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": [
+      {
+       "key": "value",
+       "label": "Value",
+       "kind": "string",
+       "required": true,
+       "help": "Usually an expression that reads the incoming item.",
+       "placeholder": "{{ $json.status }}",
+       "options": [],
+       "expressions": true,
+       "fields": []
+      },
+      {
+       "key": "operator",
+       "label": "Operator",
+       "kind": "select",
+       "required": true,
+       "default": "equals",
+       "help": "",
+       "placeholder": "",
+       "options": [
+        {
+         "value": "equals",
+         "label": "is equal to"
+        },
+        {
+         "value": "notEquals",
+         "label": "is not equal to"
+        },
+        {
+         "value": "contains",
+         "label": "contains"
+        },
+        {
+         "value": "notContains",
+         "label": "does not contain"
+        },
+        {
+         "value": "startsWith",
+         "label": "starts with"
+        },
+        {
+         "value": "endsWith",
+         "label": "ends with"
+        },
+        {
+         "value": "gt",
+         "label": "is greater than"
+        },
+        {
+         "value": "gte",
+         "label": "is greater than or equal to"
+        },
+        {
+         "value": "lt",
+         "label": "is less than"
+        },
+        {
+         "value": "lte",
+         "label": "is less than or equal to"
+        },
+        {
+         "value": "isEmpty",
+         "label": "is empty"
+        },
+        {
+         "value": "isNotEmpty",
+         "label": "is not empty"
+        },
+        {
+         "value": "regex",
+         "label": "matches regex"
+        }
+       ],
+       "expressions": true,
+       "fields": []
+      },
+      {
+       "key": "compareTo",
+       "label": "Compare to",
+       "kind": "string",
+       "required": false,
+       "help": "",
+       "placeholder": "paid",
+       "options": [],
+       "expressions": true,
+       "showIf": {
+        "field": "operator",
+        "notIn": [
+         "isEmpty",
+         "isNotEmpty"
+        ]
+       },
+       "fields": []
+      }
+     ],
+     "minItems": 1,
+     "maxItems": 20
+    },
+    {
+     "key": "combine",
+     "label": "Combine conditions",
+     "kind": "select",
+     "required": false,
+     "default": "all",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "all",
+       "label": "All must match (AND)"
+      },
+      {
+       "value": "any",
+       "label": "Any can match (OR)"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "logic.wait",
+   "typeVersion": 1,
+   "name": "Wait",
+   "category": "logic",
+   "description": "Pause for a duration or until a time.",
+   "phase": 6,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "mode",
+     "label": "Wait",
+     "kind": "select",
+     "required": true,
+     "default": "duration",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "duration",
+       "label": "For a duration"
+      },
+      {
+       "value": "until",
+       "label": "Until a date and time"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "amount",
+     "label": "Amount",
+     "kind": "integer",
+     "required": true,
+     "default": 5,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 100000.0,
+     "expressions": true,
+     "showIf": {
+      "field": "mode",
+      "in": [
+       "duration"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "unit",
+     "label": "Unit",
+     "kind": "select",
+     "required": false,
+     "default": "seconds",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "seconds",
+       "label": "seconds"
+      },
+      {
+       "value": "minutes",
+       "label": "minutes"
+      },
+      {
+       "value": "hours",
+       "label": "hours"
+      },
+      {
+       "value": "days",
+       "label": "days"
+      }
+     ],
+     "expressions": true,
+     "showIf": {
+      "field": "mode",
+      "in": [
+       "duration"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "until",
+     "label": "Until",
+     "kind": "string",
+     "required": true,
+     "help": "ISO 8601 date and time, or an expression.",
+     "placeholder": "2027-01-31T09:00:00+05:30",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "mode",
+      "in": [
+       "until"
+      ]
+     },
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "logic.error_handler",
+   "typeVersion": 1,
+   "name": "Error Handler",
+   "category": "logic",
+   "description": "Catch failures and decide what happens next.",
+   "phase": 6,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main",
+    "error"
+   ],
+   "parameters": [
+    {
+     "key": "action",
+     "label": "When the previous node fails",
+     "kind": "select",
+     "required": true,
+     "default": "route",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "route",
+       "label": "Send the error to the Error output"
+      },
+      {
+       "value": "continue",
+       "label": "Continue with an empty item"
+      },
+      {
+       "value": "stop",
+       "label": "Stop the run and mark it failed"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "message",
+     "label": "Custom error message",
+     "kind": "string",
+     "required": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "action",
+      "in": [
+       "stop"
+      ]
+     },
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "integration.http_request",
+   "typeVersion": 1,
+   "name": "HTTP Request",
+   "category": "integration",
+   "description": "Call any HTTP endpoint.",
+   "phase": 10,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "method",
+     "label": "Method",
+     "kind": "select",
+     "required": true,
+     "default": "GET",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "GET",
+       "label": "GET"
+      },
+      {
+       "value": "POST",
+       "label": "POST"
+      },
+      {
+       "value": "PUT",
+       "label": "PUT"
+      },
+      {
+       "value": "PATCH",
+       "label": "PATCH"
+      },
+      {
+       "value": "DELETE",
+       "label": "DELETE"
+      },
+      {
+       "value": "HEAD",
+       "label": "HEAD"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "url",
+     "label": "URL",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "https://api.example.com/orders",
+     "options": [],
+     "maxLength": 4000,
+     "pattern": "^(https?://|\\{\\{).+",
+     "patternMessage": "Start with https:// or http://, or use an expression.",
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "auth",
+     "label": "Authentication",
+     "kind": "select",
+     "required": false,
+     "default": "none",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "none",
+       "label": "None"
+      },
+      {
+       "value": "bearer",
+       "label": "Bearer token"
+      },
+      {
+       "value": "header",
+       "label": "Header"
+      },
+      {
+       "value": "basic",
+       "label": "Basic"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "query",
+     "label": "Query parameters",
+     "kind": "keyvalue",
+     "required": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "headers",
+     "label": "Headers",
+     "kind": "keyvalue",
+     "required": false,
+     "help": "Put secrets in a credential, not here: headers are saved with the workflow.",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "bodyType",
+     "label": "Body",
+     "kind": "select",
+     "required": false,
+     "default": "none",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "none",
+       "label": "None"
+      },
+      {
+       "value": "json",
+       "label": "JSON"
+      },
+      {
+       "value": "form",
+       "label": "Form fields"
+      },
+      {
+       "value": "raw",
+       "label": "Raw text"
+      }
+     ],
+     "expressions": true,
+     "showIf": {
+      "field": "method",
+      "notIn": [
+       "GET",
+       "HEAD"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "jsonBody",
+     "label": "JSON body",
+     "kind": "json",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "bodyType",
+      "in": [
+       "json"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "formBody",
+     "label": "Form fields",
+     "kind": "keyvalue",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "bodyType",
+      "in": [
+       "form"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "rawBody",
+     "label": "Raw body",
+     "kind": "text",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "bodyType",
+      "in": [
+       "raw"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "responseType",
+     "label": "Response",
+     "kind": "select",
+     "required": false,
+     "default": "json",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "json",
+       "label": "JSON"
+      },
+      {
+       "value": "text",
+       "label": "Text"
+      },
+      {
+       "value": "file",
+       "label": "File"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "bearer",
+     "label": "Bearer token",
+     "types": [
+      "http_bearer"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "auth",
+      "in": [
+       "bearer"
+      ]
+     }
+    },
+    {
+     "key": "header",
+     "label": "Header",
+     "types": [
+      "http_header"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "auth",
+      "in": [
+       "header"
+      ]
+     }
+    },
+    {
+     "key": "basic",
+     "label": "Username and password",
+     "types": [
+      "http_basic"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "auth",
+      "in": [
+       "basic"
+      ]
+     }
+    }
+   ],
+   "defaultTimeoutSeconds": 30,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "integration.rest_api",
+   "typeVersion": 1,
+   "name": "REST API",
+   "category": "integration",
+   "description": "Call a REST API with saved auth and pagination.",
+   "phase": 10,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "baseUrl",
+     "label": "Base URL",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "https://api.example.com/v1",
+     "options": [],
+     "pattern": "^(https?://|\\{\\{).+",
+     "patternMessage": "Start with https:// or http://, or use an expression.",
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "path",
+     "label": "Path",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "/customers",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "method",
+     "label": "Method",
+     "kind": "select",
+     "required": true,
+     "default": "GET",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "GET",
+       "label": "GET"
+      },
+      {
+       "value": "POST",
+       "label": "POST"
+      },
+      {
+       "value": "PUT",
+       "label": "PUT"
+      },
+      {
+       "value": "PATCH",
+       "label": "PATCH"
+      },
+      {
+       "value": "DELETE",
+       "label": "DELETE"
+      },
+      {
+       "value": "HEAD",
+       "label": "HEAD"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "auth",
+     "label": "Authentication",
+     "kind": "select",
+     "required": false,
+     "default": "none",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "none",
+       "label": "None"
+      },
+      {
+       "value": "bearer",
+       "label": "Bearer token"
+      },
+      {
+       "value": "header",
+       "label": "Header"
+      },
+      {
+       "value": "basic",
+       "label": "Basic"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "query",
+     "label": "Query parameters",
+     "kind": "keyvalue",
+     "required": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "jsonBody",
+     "label": "JSON body",
+     "kind": "json",
+     "required": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "method",
+      "in": [
+       "POST",
+       "PUT",
+       "PATCH"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "pagination",
+     "label": "Pagination",
+     "kind": "select",
+     "required": false,
+     "default": "none",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "none",
+       "label": "None"
+      },
+      {
+       "value": "page",
+       "label": "Page number"
+      },
+      {
+       "value": "cursor",
+       "label": "Cursor"
+      },
+      {
+       "value": "link",
+       "label": "Link header"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "pageParam",
+     "label": "Page parameter",
+     "kind": "string",
+     "required": false,
+     "default": "page",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": false,
+     "showIf": {
+      "field": "pagination",
+      "in": [
+       "page"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "cursorPath",
+     "label": "Next cursor path",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "meta.next_cursor",
+     "options": [],
+     "expressions": false,
+     "showIf": {
+      "field": "pagination",
+      "in": [
+       "cursor"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "itemsPath",
+     "label": "Items path",
+     "kind": "string",
+     "required": false,
+     "help": "Where the list of results is in the response.",
+     "placeholder": "data",
+     "options": [],
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "maxPages",
+     "label": "Max pages",
+     "kind": "integer",
+     "required": false,
+     "default": 10,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 1000.0,
+     "expressions": true,
+     "showIf": {
+      "field": "pagination",
+      "notIn": [
+       "none"
+      ]
+     },
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "bearer",
+     "label": "Bearer token",
+     "types": [
+      "http_bearer"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "auth",
+      "in": [
+       "bearer"
+      ]
+     }
+    },
+    {
+     "key": "header",
+     "label": "Header",
+     "types": [
+      "http_header"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "auth",
+      "in": [
+       "header"
+      ]
+     }
+    },
+    {
+     "key": "basic",
+     "label": "Username and password",
+     "types": [
+      "http_basic"
+     ],
+     "required": true,
+     "showIf": {
+      "field": "auth",
+      "in": [
+       "basic"
+      ]
+     }
+    }
+   ],
+   "defaultTimeoutSeconds": 60,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "integration.whatsapp",
+   "typeVersion": 1,
+   "name": "WhatsApp",
+   "category": "integration",
+   "description": "Send and receive messages via the WhatsApp Cloud API.",
+   "phase": 10,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "operation",
+     "label": "Operation",
+     "kind": "select",
+     "required": true,
+     "default": "sendText",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "sendText",
+       "label": "Send text"
+      },
+      {
+       "value": "sendTemplate",
+       "label": "Send template"
+      },
+      {
+       "value": "sendMedia",
+       "label": "Send media"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "to",
+     "label": "To (phone number)",
+     "kind": "string",
+     "required": true,
+     "default": "{{ $json.from }}",
+     "help": "International format without +, for example 919876543210.",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "text",
+     "label": "Message",
+     "kind": "text",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "maxLength": 4096,
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "sendText"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "template",
+     "label": "Template name",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": false,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "sendTemplate"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "templateLanguage",
+     "label": "Template language",
+     "kind": "string",
+     "required": false,
+     "default": "en",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": false,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "sendTemplate"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "templateParams",
+     "label": "Template parameters",
+     "kind": "list",
+     "required": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "sendTemplate"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "binaryProperty",
+     "label": "Media file field",
+     "kind": "string",
+     "required": true,
+     "default": "file",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": false,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "sendMedia"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "caption",
+     "label": "Caption",
+     "kind": "string",
+     "required": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "sendMedia"
+      ]
+     },
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "whatsapp",
+     "label": "WhatsApp Business account",
+     "types": [
+      "whatsapp_cloud"
+     ],
+     "required": true
+    }
+   ],
+   "defaultTimeoutSeconds": 30,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "integration.telegram",
+   "typeVersion": 1,
+   "name": "Telegram",
+   "category": "integration",
+   "description": "Send and receive Telegram bot messages.",
+   "phase": 10,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "operation",
+     "label": "Operation",
+     "kind": "select",
+     "required": true,
+     "default": "sendMessage",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "sendMessage",
+       "label": "Send message"
+      },
+      {
+       "value": "sendDocument",
+       "label": "Send file"
+      },
+      {
+       "value": "sendPhoto",
+       "label": "Send photo"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "chatId",
+     "label": "Chat ID",
+     "kind": "string",
+     "required": true,
+     "default": "{{ $json.message.chat.id }}",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "text",
+     "label": "Text",
+     "kind": "text",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "maxLength": 4096,
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "sendMessage"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "parseMode",
+     "label": "Formatting",
+     "kind": "select",
+     "required": false,
+     "default": "none",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "none",
+       "label": "Plain text"
+      },
+      {
+       "value": "MarkdownV2",
+       "label": "Markdown"
+      },
+      {
+       "value": "HTML",
+       "label": "HTML"
+      }
+     ],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "sendMessage"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "binaryProperty",
+     "label": "File field",
+     "kind": "string",
+     "required": true,
+     "default": "file",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": false,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "sendDocument",
+       "sendPhoto"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "caption",
+     "label": "Caption",
+     "kind": "string",
+     "required": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "sendDocument",
+       "sendPhoto"
+      ]
+     },
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "telegram",
+     "label": "Telegram bot",
+     "types": [
+      "telegram_bot"
+     ],
+     "required": true
+    }
+   ],
+   "defaultTimeoutSeconds": 30,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "integration.gmail",
+   "typeVersion": 1,
+   "name": "Gmail",
+   "category": "integration",
+   "description": "Read, send and label Gmail messages.",
+   "phase": 10,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "operation",
+     "label": "Operation",
+     "kind": "select",
+     "required": true,
+     "default": "send",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "send",
+       "label": "Send email"
+      },
+      {
+       "value": "search",
+       "label": "Search messages"
+      },
+      {
+       "value": "label",
+       "label": "Add label"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "to",
+     "label": "To",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "send"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "subject",
+     "label": "Subject",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "send"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "body",
+     "label": "Body",
+     "kind": "text",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "send"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "query",
+     "label": "Search",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "from:billing@ has:attachment newer_than:7d",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "search"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "limit",
+     "label": "Max messages",
+     "kind": "integer",
+     "required": false,
+     "default": 20,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 500.0,
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "search"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "messageId",
+     "label": "Message ID",
+     "kind": "string",
+     "required": true,
+     "default": "{{ $json.id }}",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "label"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "labelName",
+     "label": "Label",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "label"
+      ]
+     },
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "google",
+     "label": "Google account",
+     "types": [
+      "google_oauth"
+     ],
+     "required": true
+    }
+   ],
+   "defaultTimeoutSeconds": 60,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "integration.google_sheets",
+   "typeVersion": 1,
+   "name": "Google Sheets",
+   "category": "integration",
+   "description": "Read and write spreadsheet rows.",
+   "phase": 10,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "operation",
+     "label": "Operation",
+     "kind": "select",
+     "required": true,
+     "default": "append",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "read",
+       "label": "Read rows"
+      },
+      {
+       "value": "append",
+       "label": "Append rows"
+      },
+      {
+       "value": "update",
+       "label": "Update rows by key"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "spreadsheetId",
+     "label": "Spreadsheet ID",
+     "kind": "string",
+     "required": true,
+     "help": "The long id in the sheet's URL, between /d/ and /edit.",
+     "placeholder": "",
+     "options": [],
+     "pattern": "^[A-Za-z0-9_-]{20,}$",
+     "patternMessage": "Paste the id from the sheet's URL.",
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "sheet",
+     "label": "Sheet",
+     "kind": "string",
+     "required": true,
+     "default": "Sheet1",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "range",
+     "label": "Range",
+     "kind": "string",
+     "required": false,
+     "help": "",
+     "placeholder": "A:F",
+     "options": [],
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "keyColumn",
+     "label": "Match on column",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": false,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "update"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "headerRow",
+     "label": "First row is headers",
+     "kind": "boolean",
+     "required": false,
+     "default": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "google",
+     "label": "Google account",
+     "types": [
+      "google_oauth",
+      "google_service_account"
+     ],
+     "required": true
+    }
+   ],
+   "defaultTimeoutSeconds": 60,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "integration.postgresql",
+   "typeVersion": 1,
+   "name": "PostgreSQL",
+   "category": "integration",
+   "description": "Query your own PostgreSQL database.",
+   "phase": 10,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "operation",
+     "label": "Operation",
+     "kind": "select",
+     "required": true,
+     "default": "query",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "query",
+       "label": "Run a query"
+      },
+      {
+       "value": "insert",
+       "label": "Insert rows"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "sql",
+     "label": "SQL",
+     "kind": "code",
+     "required": true,
+     "help": "Use $1, $2... for values; they are sent separately, never pasted into the SQL.",
+     "placeholder": "SELECT * FROM orders WHERE status = $1",
+     "options": [],
+     "maxLength": 20000,
+     "language": "sql",
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "query"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "queryParams",
+     "label": "Query values",
+     "kind": "list",
+     "required": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "query"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "table",
+     "label": "Table",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)?$",
+     "patternMessage": "Use a table name such as public.orders.",
+     "expressions": false,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "insert"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "columns",
+     "label": "Columns",
+     "kind": "list",
+     "required": false,
+     "help": "Fields to insert. Leave empty to insert every field.",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "operation",
+      "in": [
+       "insert"
+      ]
+     },
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "postgres",
+     "label": "Database",
+     "types": [
+      "postgres"
+     ],
+     "required": true
+    }
+   ],
+   "defaultTimeoutSeconds": 60,
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "output.excel_export",
+   "typeVersion": 1,
+   "name": "Excel Export",
+   "category": "output",
+   "description": "Produce a downloadable .xlsx file.",
+   "phase": 10,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "fileName",
+     "label": "File name",
+     "kind": "string",
+     "required": true,
+     "default": "export.xlsx",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "pattern": "^[^/\\\\]+\\.xlsx$",
+     "patternMessage": "End the name with .xlsx and don't use slashes.",
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "sheet",
+     "label": "Sheet",
+     "kind": "string",
+     "required": false,
+     "default": "Sheet1",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "maxLength": 31,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "columns",
+     "label": "Columns",
+     "kind": "list",
+     "required": false,
+     "help": "Leave empty to export every field.",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "linkExpiresHours",
+     "label": "Download link valid for (hours)",
+     "kind": "integer",
+     "required": false,
+     "default": 24,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 720.0,
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "output.pdf_export",
+   "typeVersion": 1,
+   "name": "PDF Export",
+   "category": "output",
+   "description": "Produce a downloadable PDF.",
+   "phase": 10,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "fileName",
+     "label": "File name",
+     "kind": "string",
+     "required": true,
+     "default": "report.pdf",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "pattern": "^[^/\\\\]+\\.pdf$",
+     "patternMessage": "End the name with .pdf and don't use slashes.",
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "source",
+     "label": "Build from",
+     "kind": "select",
+     "required": false,
+     "default": "table",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "table",
+       "label": "Items as a table"
+      },
+      {
+       "value": "template",
+       "label": "An HTML template"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "title",
+     "label": "Title",
+     "kind": "string",
+     "required": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "source",
+      "in": [
+       "table"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "html",
+     "label": "HTML template",
+     "kind": "code",
+     "required": true,
+     "help": "HTML with {{ expressions }}. Scripts are stripped before rendering.",
+     "placeholder": "<h1>Invoice {{ $json.number }}</h1>",
+     "options": [],
+     "language": "javascript",
+     "expressions": true,
+     "showIf": {
+      "field": "source",
+      "in": [
+       "template"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "pageSize",
+     "label": "Page size",
+     "kind": "select",
+     "required": false,
+     "default": "A4",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "A4",
+       "label": "A4"
+      },
+      {
+       "value": "Letter",
+       "label": "Letter"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "output.email",
+   "typeVersion": 1,
+   "name": "Email",
+   "category": "output",
+   "description": "Send an email via SMTP or Gmail.",
+   "phase": 10,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "to",
+     "label": "To",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "a@example.com, b@example.com",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "cc",
+     "label": "Cc",
+     "kind": "string",
+     "required": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "subject",
+     "label": "Subject",
+     "kind": "string",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "maxLength": 998,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "format",
+     "label": "Format",
+     "kind": "select",
+     "required": false,
+     "default": "text",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "text",
+       "label": "Plain text"
+      },
+      {
+       "value": "html",
+       "label": "HTML"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "body",
+     "label": "Body",
+     "kind": "text",
+     "required": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "attachments",
+     "label": "Attachment fields",
+     "kind": "list",
+     "required": false,
+     "help": "File fields to attach, such as file.",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [
+    {
+     "key": "smtp",
+     "label": "Mail account",
+     "types": [
+      "smtp",
+      "google_oauth"
+     ],
+     "required": true
+    }
+   ],
+   "defaultTimeoutSeconds": 60,
+   "defaultMaxAttempts": 3
+  },
+  {
+   "type": "output.webhook_response",
+   "typeVersion": 1,
+   "name": "Webhook Response",
+   "category": "output",
+   "description": "Reply to the request that started the run.",
+   "phase": 10,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [],
+   "parameters": [
+    {
+     "key": "status",
+     "label": "Status code",
+     "kind": "integer",
+     "required": true,
+     "default": 200,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 100.0,
+     "max": 599.0,
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "bodyType",
+     "label": "Body",
+     "kind": "select",
+     "required": false,
+     "default": "json",
+     "help": "",
+     "placeholder": "",
+     "options": [
+      {
+       "value": "json",
+       "label": "JSON"
+      },
+      {
+       "value": "text",
+       "label": "Text"
+      },
+      {
+       "value": "file",
+       "label": "File"
+      },
+      {
+       "value": "none",
+       "label": "Empty"
+      }
+     ],
+     "expressions": true,
+     "fields": []
+    },
+    {
+     "key": "json",
+     "label": "JSON",
+     "kind": "json",
+     "required": false,
+     "default": {
+      "ok": true
+     },
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "bodyType",
+      "in": [
+       "json"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "text",
+     "label": "Text",
+     "kind": "text",
+     "required": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "showIf": {
+      "field": "bodyType",
+      "in": [
+       "text"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "binaryProperty",
+     "label": "File field",
+     "kind": "string",
+     "required": true,
+     "default": "file",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": false,
+     "showIf": {
+      "field": "bodyType",
+      "in": [
+       "file"
+      ]
+     },
+     "fields": []
+    },
+    {
+     "key": "headers",
+     "label": "Headers",
+     "kind": "keyvalue",
+     "required": false,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  },
+  {
+   "type": "output.file_storage",
+   "typeVersion": 1,
+   "name": "File Storage",
+   "category": "output",
+   "description": "Save files to storage and return a link.",
+   "phase": 10,
+   "inputs": [
+    "main"
+   ],
+   "outputs": [
+    "main"
+   ],
+   "parameters": [
+    {
+     "key": "binaryProperty",
+     "label": "File field",
+     "kind": "string",
+     "required": true,
+     "default": "file",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "folder",
+     "label": "Folder",
+     "kind": "string",
+     "required": false,
+     "default": "outputs",
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "pattern": "^[A-Za-z0-9_\\-/]+$",
+     "patternMessage": "Use letters, digits, - _ and /.",
+     "expressions": false,
+     "fields": []
+    },
+    {
+     "key": "linkExpiresHours",
+     "label": "Link valid for (hours)",
+     "kind": "integer",
+     "required": false,
+     "default": 24,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "min": 1.0,
+     "max": 720.0,
+     "expressions": true,
+     "fields": []
+    }
+   ],
+   "credentials": [],
+   "defaultMaxAttempts": 1
+  }
+ ],
+ "credentialTypes": [
+  {
+   "type": "openai_api",
+   "name": "OpenAI",
+   "fields": [
+    {
+     "key": "apiKey",
+     "label": "API key",
+     "kind": "secret",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "organization",
+     "label": "Organization ID",
+     "kind": "string",
+     "required": false,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "baseUrl",
+     "label": "Base URL",
+     "kind": "string",
+     "required": false,
+     "placeholder": "https://api.openai.com/v1",
+     "help": "Only for OpenAI-compatible gateways.",
+     "options": [],
+     "pattern": "^https?://[^\\s]+$",
+     "patternMessage": "Use a full URL starting with https:// or http://."
+    }
+   ],
+   "creatable": true,
+   "unavailableReason": "",
+   "docsUrl": "https://platform.openai.com/api-keys"
+  },
+  {
+   "type": "gemini_api",
+   "name": "Google Gemini",
+   "fields": [
+    {
+     "key": "apiKey",
+     "label": "API key",
+     "kind": "secret",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    }
+   ],
+   "creatable": true,
+   "unavailableReason": "",
+   "docsUrl": "https://aistudio.google.com/apikey"
+  },
+  {
+   "type": "anthropic_api",
+   "name": "Anthropic Claude",
+   "fields": [
+    {
+     "key": "apiKey",
+     "label": "API key",
+     "kind": "secret",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    }
+   ],
+   "creatable": true,
+   "unavailableReason": "",
+   "docsUrl": "https://console.anthropic.com/settings/keys"
+  },
+  {
+   "type": "deepseek_api",
+   "name": "DeepSeek",
+   "fields": [
+    {
+     "key": "apiKey",
+     "label": "API key",
+     "kind": "secret",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    }
+   ],
+   "creatable": true,
+   "unavailableReason": "",
+   "docsUrl": "https://platform.deepseek.com/api_keys"
+  },
+  {
+   "type": "ollama_server",
+   "name": "Ollama server",
+   "fields": [
+    {
+     "key": "baseUrl",
+     "label": "Server URL",
+     "kind": "string",
+     "required": true,
+     "placeholder": "https://ollama.example.com",
+     "help": "Must be reachable from the FlowMobile server, not just your phone.",
+     "options": [],
+     "pattern": "^https?://[^\\s]+$",
+     "patternMessage": "Use a full URL starting with https:// or http://."
+    },
+    {
+     "key": "apiKey",
+     "label": "API key or bearer token",
+     "kind": "secret",
+     "required": false,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    }
+   ],
+   "creatable": true,
+   "unavailableReason": "",
+   "docsUrl": ""
+  },
+  {
+   "type": "telegram_bot",
+   "name": "Telegram bot",
+   "fields": [
+    {
+     "key": "botToken",
+     "label": "Bot token",
+     "kind": "secret",
+     "required": true,
+     "placeholder": "123456:ABC-DEF...",
+     "help": "",
+     "options": [],
+     "pattern": "^\\d+:[A-Za-z0-9_-]{30,}$",
+     "patternMessage": "A bot token looks like 123456789:AA... (from @BotFather)."
+    }
+   ],
+   "creatable": true,
+   "unavailableReason": "",
+   "docsUrl": "https://core.telegram.org/bots#how-do-i-create-a-bot"
+  },
+  {
+   "type": "whatsapp_cloud",
+   "name": "WhatsApp Cloud API",
+   "fields": [
+    {
+     "key": "accessToken",
+     "label": "Access token",
+     "kind": "secret",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "phoneNumberId",
+     "label": "Phone number ID",
+     "kind": "string",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": [],
+     "pattern": "^\\d+$",
+     "patternMessage": "Digits only, from the WhatsApp API setup page."
+    },
+    {
+     "key": "appSecret",
+     "label": "App secret",
+     "kind": "secret",
+     "required": true,
+     "placeholder": "",
+     "help": "Used to verify the signature on incoming webhooks.",
+     "options": []
+    },
+    {
+     "key": "verifyToken",
+     "label": "Webhook verify token",
+     "kind": "secret",
+     "required": false,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    }
+   ],
+   "creatable": true,
+   "unavailableReason": "",
+   "docsUrl": "https://developers.facebook.com/docs/whatsapp/cloud-api/get-started"
+  },
+  {
+   "type": "google_oauth",
+   "name": "Google account (sign-in)",
+   "fields": [],
+   "creatable": false,
+   "unavailableReason": "Signing in with Google arrives in Phase 10.",
+   "docsUrl": ""
+  },
+  {
+   "type": "google_service_account",
+   "name": "Google service account",
+   "fields": [
+    {
+     "key": "serviceAccountJson",
+     "label": "Key file (JSON)",
+     "kind": "secret_text",
+     "required": true,
+     "placeholder": "",
+     "help": "Paste the JSON key. Share the spreadsheet with the service account's email.",
+     "options": []
+    }
+   ],
+   "creatable": true,
+   "unavailableReason": "",
+   "docsUrl": "https://cloud.google.com/iam/docs/keys-create-delete"
+  },
+  {
+   "type": "postgres",
+   "name": "PostgreSQL",
+   "fields": [
+    {
+     "key": "host",
+     "label": "Host",
+     "kind": "string",
+     "required": true,
+     "placeholder": "db.example.com",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "port",
+     "label": "Port",
+     "kind": "integer",
+     "required": true,
+     "default": 5432,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "database",
+     "label": "Database",
+     "kind": "string",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "user",
+     "label": "User",
+     "kind": "string",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "password",
+     "label": "Password",
+     "kind": "secret",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "sslMode",
+     "label": "SSL",
+     "kind": "select",
+     "required": true,
+     "default": "require",
+     "placeholder": "",
+     "help": "",
+     "options": [
+      {
+       "value": "require",
+       "label": "Require"
+      },
+      {
+       "value": "verify-full",
+       "label": "Verify certificate"
+      },
+      {
+       "value": "disable",
+       "label": "Disable"
+      }
+     ]
+    }
+   ],
+   "creatable": true,
+   "unavailableReason": "",
+   "docsUrl": ""
+  },
+  {
+   "type": "smtp",
+   "name": "SMTP mail server",
+   "fields": [
+    {
+     "key": "host",
+     "label": "Host",
+     "kind": "string",
+     "required": true,
+     "placeholder": "smtp.example.com",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "port",
+     "label": "Port",
+     "kind": "integer",
+     "required": true,
+     "default": 587,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "security",
+     "label": "Security",
+     "kind": "select",
+     "required": true,
+     "default": "starttls",
+     "placeholder": "",
+     "help": "",
+     "options": [
+      {
+       "value": "starttls",
+       "label": "STARTTLS"
+      },
+      {
+       "value": "ssl",
+       "label": "SSL/TLS"
+      },
+      {
+       "value": "none",
+       "label": "None"
+      }
+     ]
+    },
+    {
+     "key": "user",
+     "label": "User",
+     "kind": "string",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "password",
+     "label": "Password",
+     "kind": "secret",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "fromAddress",
+     "label": "From address",
+     "kind": "string",
+     "required": true,
+     "placeholder": "Reports <reports@example.com>",
+     "help": "",
+     "options": []
+    }
+   ],
+   "creatable": true,
+   "unavailableReason": "",
+   "docsUrl": ""
+  },
+  {
+   "type": "imap",
+   "name": "IMAP mailbox",
+   "fields": [
+    {
+     "key": "host",
+     "label": "Host",
+     "kind": "string",
+     "required": true,
+     "placeholder": "imap.example.com",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "port",
+     "label": "Port",
+     "kind": "integer",
+     "required": true,
+     "default": 993,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "security",
+     "label": "Security",
+     "kind": "select",
+     "required": true,
+     "default": "ssl",
+     "placeholder": "",
+     "help": "",
+     "options": [
+      {
+       "value": "ssl",
+       "label": "SSL/TLS"
+      },
+      {
+       "value": "starttls",
+       "label": "STARTTLS"
+      }
+     ]
+    },
+    {
+     "key": "user",
+     "label": "User",
+     "kind": "string",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "password",
+     "label": "Password",
+     "kind": "secret",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    }
+   ],
+   "creatable": true,
+   "unavailableReason": "",
+   "docsUrl": ""
+  },
+  {
+   "type": "http_bearer",
+   "name": "HTTP bearer token",
+   "fields": [
+    {
+     "key": "token",
+     "label": "Token",
+     "kind": "secret",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    }
+   ],
+   "creatable": true,
+   "unavailableReason": "",
+   "docsUrl": ""
+  },
+  {
+   "type": "http_header",
+   "name": "HTTP header",
+   "fields": [
+    {
+     "key": "headerName",
+     "label": "Header name",
+     "kind": "string",
+     "required": true,
+     "placeholder": "X-API-Key",
+     "help": "",
+     "options": [],
+     "pattern": "^[A-Za-z0-9-]+$",
+     "patternMessage": "Letters, digits and dashes only."
+    },
+    {
+     "key": "headerValue",
+     "label": "Header value",
+     "kind": "secret",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    }
+   ],
+   "creatable": true,
+   "unavailableReason": "",
+   "docsUrl": ""
+  },
+  {
+   "type": "http_basic",
+   "name": "HTTP basic auth",
+   "fields": [
+    {
+     "key": "username",
+     "label": "Username",
+     "kind": "string",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    },
+    {
+     "key": "password",
+     "label": "Password",
+     "kind": "secret",
+     "required": true,
+     "placeholder": "",
+     "help": "",
+     "options": []
+    }
+   ],
+   "creatable": true,
+   "unavailableReason": "",
+   "docsUrl": ""
+  }
+ ]
+}

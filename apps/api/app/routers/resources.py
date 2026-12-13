@@ -12,12 +12,11 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import WRITE_ROLES, WorkspaceContext, current_workspace
-from app.db.models import Agent, Credential, Workflow
+from app.db.models import Agent, Workflow
 from app.db.models.execution import EXECUTION_STATUSES
 from app.db.session import get_db
 from app.schemas.resources import (
     AgentOut,
-    CredentialOut,
     DashboardOut,
     DraftIn,
     DraftOut,
@@ -240,17 +239,6 @@ async def list_executions(
         raise HTTPException(status_code=422, detail="Unknown status")
     items, total = await svc.list_executions(db, ctx.workspace_id, status_, limit, offset)
     return Page(items=items, total=total)
-
-
-@router.get("/credentials", response_model=Page[CredentialOut])
-async def list_credentials(
-    limit: int = Limit,
-    offset: int = Offset,
-    ctx: WorkspaceContext = Depends(current_workspace),
-    db: AsyncSession = Depends(get_db),
-) -> Page[CredentialOut]:
-    rows, total = await svc.list_simple(db, Credential, ctx.workspace_id, limit, offset)
-    return Page(items=[CredentialOut.model_validate(r) for r in rows], total=total)
 
 
 @router.get("/agents", response_model=Page[AgentOut])
