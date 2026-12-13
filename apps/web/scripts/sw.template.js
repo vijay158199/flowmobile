@@ -4,9 +4,13 @@ const VERSION = "__VERSION__";
 const SHELL_CACHE = `fm-shell-${VERSION}`;
 const STATIC_CACHE = "fm-static-v1"; // hashed /_next/static files never change, so keep across versions
 const OFFLINE_URL = "/offline";
+// App pages that must open with no connection. The editor is one static route for every workflow
+// (/workflows/edit?id=...), so caching it once makes any workflow saved on the device editable.
 const PRECACHE = [
   "/",
   "/login",
+  "/workflows",
+  "/workflows/edit",
   OFFLINE_URL,
   "/manifest.webmanifest",
   "/icons/icon-192.png",
@@ -15,7 +19,27 @@ const PRECACHE = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((c) => c.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" })))),
+    (async () => {
+      const shell = await caches.open(SHELL_CACHE);
+      await shell.addAll(PRECACHE.map((u) => new Request(u, { cache: "reload" })));
+      // Also fetch the scripts and styles those pages load, so they work offline before ever being
+      // visited online. Failures here are not fatal: the page would just need one online visit.
+      const assets = new Set();
+      for (const page of PRECACHE) {
+        const res = await shell.match(page);
+        if (!res || !(res.headers.get("content-type") || "").includes("text/html")) continue;
+        const html = await res.text();
+        for (const m of html.matchAll(/["'(](\/_next\/static\/[^"'()\s]+?)["')]/g)) assets.add(m[1].replace(/\\u0026/g, "&"));
+      }
+      const stat = await caches.open(STATIC_CACHE);
+      await Promise.all(
+        [...assets].map(async (u) => {
+          if (await stat.match(u)) return;
+          const r = await fetch(u).catch(() => null);
+          if (r && r.ok) await stat.put(u, r);
+        }),
+      );
+    })(),
   );
 });
 
@@ -107,4 +131,81 @@ async function staleWhileRevalidate(req) {
     })
     .catch(() => hit || Response.error());
   return hit || fresh;
+}
+
+/* ---------- Background Sync for drafts saved offline ----------
+ * When connectivity returns, an open app syncs drafts itself (it holds the session). With no app
+ * open, the worker does it: it exchanges the httpOnly refresh cookie for a short-lived access token
+ * and saves each draft with the same optimistic-locking rules as the app. A conflict is only
+ * recorded; the user resolves it in the editor. Mirrors lib/offline/db.ts and lib/offline/sync.ts. */
+self.addEventListener("sync", (event) => {
+  if (event.tag === "fm-sync-drafts") event.waitUntil(syncDrafts());
+});
+
+async function syncDrafts() {
+  const clients = await self.clients.matchAll({ type: "window" });
+  if (clients.length) {
+    for (const c of clients) c.postMessage({ type: "SYNC_DRAFTS" });
+    return;
+  }
+  const refresh = await fetch("/api/auth/refresh", { method: "POST", credentials: "same-origin" });
+  if (refresh.status === 401) return; // signed out: drafts wait on the device for the next sign-in
+  if (!refresh.ok) throw new Error("refresh failed"); // throwing makes the browser retry later
+  const { access_token: token, user } = await refresh.json();
+  const db = await idbOpen();
+  const drafts = (await idbAll(db)).filter((d) => d.userId === user.id && (d.dirty || d.pendingCreate) && !d.conflict);
+  const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+  for (const d of drafts) {
+    if (d.pendingCreate) {
+      const r = await fetch("/api/workflows", { method: "POST", headers, body: JSON.stringify({ id: d.workflowId, name: d.name }) });
+      if (!r.ok) continue;
+      await idbUpdate(db, d.workflowId, (cur) => ({ ...cur, pendingCreate: false }));
+    }
+    const r = await fetch(`/api/workflows/${d.workflowId}/draft`, {
+      method: "PUT",
+      headers,
+      body: JSON.stringify({ draft: { ...d.doc, name: d.name }, base_rev: d.baseRev, force: false }),
+    });
+    const body = await r.json().catch(() => null);
+    if (r.ok) {
+      await idbUpdate(db, d.workflowId, (cur) => ({ ...cur, baseRev: body.draft_rev, dirty: cur.updatedAt !== d.updatedAt, conflict: null, error: null }));
+    } else if (r.status === 409 && body && "server_rev" in body) {
+      await idbUpdate(db, d.workflowId, (cur) => ({ ...cur, conflict: { serverRev: body.server_rev, serverDoc: body.server_draft } }));
+    } else if (r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 429) {
+      await idbUpdate(db, d.workflowId, (cur) => ({ ...cur, error: (body && typeof body.detail === "string" && body.detail) || `Save failed (${r.status})` }));
+    }
+  }
+}
+
+function idbOpen() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("flowmobile", 1);
+    req.onupgradeneeded = () => {
+      const store = req.result.createObjectStore("drafts", { keyPath: "workflowId" });
+      store.createIndex("userId", "userId");
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function idbAll(db) {
+  return new Promise((resolve, reject) => {
+    const req = db.transaction("drafts").objectStore("drafts").getAll();
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function idbUpdate(db, id, fn) {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("drafts", "readwrite");
+    const store = tx.objectStore("drafts");
+    const get = store.get(id);
+    get.onsuccess = () => {
+      if (get.result) store.put(fn(get.result));
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
 }

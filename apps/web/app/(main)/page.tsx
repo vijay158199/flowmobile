@@ -12,6 +12,7 @@ import { Card } from "@/components/ui/Card";
 import { QueryState } from "@/components/ui/QueryState";
 import { WorkflowRow } from "@/components/workflows/WorkflowRow";
 import { NameWorkflowSheet } from "@/components/workflows/WorkflowSheets";
+import { editorHref } from "@/lib/workflow/routes";
 import { useApi } from "@/lib/api/useApi";
 import type { Dashboard } from "@/lib/api/types";
 import { useSession } from "@/stores/session";
@@ -86,7 +87,7 @@ export default function HomePage() {
       <NameWorkflowSheet
         open={creating}
         onClose={() => setCreating(false)}
-        onSaved={(wf) => router.push(`/workflows/${wf.id}`)}
+        onSaved={(wf) => router.push(editorHref(wf.id))}
       />
     </>
   );

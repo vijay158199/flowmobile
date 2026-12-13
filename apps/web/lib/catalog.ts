@@ -11,7 +11,22 @@ export interface CatalogNode {
   category: NodeCategory;
   description: string;
   phase: number;
+  /** Connection handles. Triggers have no input; branching nodes have named outputs. */
+  inputs: string[];
+  outputs: string[];
 }
+
+// Outputs that differ from the default single "main" output.
+const OUTPUTS: Record<string, string[]> = {
+  "logic.if": ["true", "false"],
+  "logic.switch": ["case1", "case2", "case3", "default"],
+  "logic.loop": ["loop", "done"],
+  "logic.filter": ["kept", "discarded"],
+  "logic.error_handler": ["main", "error"],
+  "data.data_validator": ["valid", "invalid"],
+  "ai.classifier": ["category1", "category2", "other"],
+  "output.webhook_response": [],
+};
 
 export const CATEGORY_LABELS: Record<NodeCategory, string> = {
   trigger: "Triggers",
@@ -22,13 +37,20 @@ export const CATEGORY_LABELS: Record<NodeCategory, string> = {
   output: "Output",
 };
 
-const n = (category: NodeCategory, type: string, name: string, phase: number, description: string): CatalogNode => ({
-  type: `${category}.${type}`,
-  name,
-  category,
-  phase,
-  description,
-});
+const n = (category: NodeCategory, type: string, name: string, phase: number, description: string): CatalogNode => {
+  const full = `${category}.${type}`;
+  return {
+    type: full,
+    name,
+    category,
+    phase,
+    description,
+    inputs: category === "trigger" ? [] : ["main"],
+    outputs: OUTPUTS[full] ?? ["main"],
+  };
+};
+
+export const NODE_BY_TYPE: Record<string, CatalogNode> = {};
 
 export const NODES: CatalogNode[] = [
   n("trigger", "manual", "Manual", 6, "Start a run by tapping Run."),
@@ -78,6 +100,17 @@ export const NODES: CatalogNode[] = [
   n("output", "webhook_response", "Webhook Response", 10, "Reply to the request that started the run."),
   n("output", "file_storage", "File Storage", 10, "Save files to storage and return a link."),
 ];
+
+for (const node of NODES) NODE_BY_TYPE[node.type] = node;
+
+export const CATEGORY_COLORS: Record<NodeCategory, string> = {
+  trigger: "#e0812b",
+  ai: "#8b5cf6",
+  data: "#0ea5a4",
+  logic: "#3b82f6",
+  integration: "#db2777",
+  output: "#16a34a",
+};
 
 export interface CatalogIntegration {
   name: string;

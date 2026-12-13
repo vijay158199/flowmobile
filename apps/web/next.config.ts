@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  async redirects() {
+    // Phase 2 links pointed at /workflows/<id>; the editor now lives on one cacheable route.
+    return [{ source: "/workflows/:id([0-9a-fA-F-]{36})", destination: "/workflows/edit?id=:id", permanent: false }];
+  },
   async rewrites() {
     return apiProxy ? [{ source: "/api/:path*", destination: `${apiProxy}/api/:path*` }] : [];
   },

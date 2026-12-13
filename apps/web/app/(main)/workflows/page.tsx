@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { PageBody, PageHeader } from "@/components/layout/PageHeader";
@@ -7,10 +8,12 @@ import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/icons";
 import { QueryState } from "@/components/ui/QueryState";
+import { DeviceDrafts } from "@/components/workflows/DeviceDrafts";
 import { WorkflowRow } from "@/components/workflows/WorkflowRow";
 import { DeleteWorkflowSheet, NameWorkflowSheet } from "@/components/workflows/WorkflowSheets";
 import { useApi } from "@/lib/api/useApi";
 import type { Page, Workflow } from "@/lib/api/types";
+import { editorHref } from "@/lib/workflow/routes";
 import { useSession } from "@/stores/session";
 import { useUi } from "@/stores/ui";
 
@@ -18,6 +21,7 @@ export default function WorkflowsPage() {
   const role = useSession((s) => s.user?.workspaces[0]?.role);
   const canWrite = role === "owner" || role === "editor";
   const toast = useUi((s) => s.toast);
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   const [creating, setCreating] = useState(false);
@@ -72,6 +76,7 @@ export default function WorkflowsPage() {
             className="h-12 flex-1 bg-transparent text-base outline-none"
           />
         </label>
+        <DeviceDrafts />
         <QueryState loading={loading && !data} error={error} reload={reload}>
           {data?.items.length ? (
             <ul className="flex flex-col gap-2">
@@ -92,13 +97,13 @@ export default function WorkflowsPage() {
               title="No workflows yet"
               action={canWrite && <Button onClick={() => setCreating(true)}>Create your first workflow</Button>}
             >
-              A workflow starts with a trigger and passes data through nodes. You&apos;ll build them on
-              the canvas from Phase 3.
+              A workflow starts with a trigger and passes data through nodes. Build one on the canvas:
+              it works offline too.
             </EmptyState>
           )}
         </QueryState>
       </PageBody>
-      <NameWorkflowSheet open={creating} onClose={() => setCreating(false)} onSaved={(wf) => { upsert(wf); toast({ message: `Created “${wf.name}”` }); }} />
+      <NameWorkflowSheet open={creating} onClose={() => setCreating(false)} onSaved={(wf) => router.push(editorHref(wf.id))} />
       <NameWorkflowSheet open={renaming !== null} workflow={renaming ?? undefined} onClose={() => setRenaming(null)} onSaved={(wf) => { upsert(wf); toast({ message: "Renamed" }); }} />
       <DeleteWorkflowSheet
         workflow={deleting}
