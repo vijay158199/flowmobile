@@ -9,6 +9,7 @@ a node.
 | Web app (PWA) | `apps/web` | Next.js 16, React 19, TypeScript, Tailwind CSS 4, Zustand |
 | API | `apps/api` | FastAPI, SQLAlchemy 2 (async), Alembic, PostgreSQL 16 + pgvector, Redis |
 | Worker and scheduler | `apps/worker` | Celery 5 on Redis |
+| Workflow engine (shared) | `packages/engine` | Python: node registry, credential types, validation |
 | Infrastructure | `infra` | Docker Compose, Caddy (HTTPS entry point) |
 | Docs | `docs` | Architecture and one page per phase |
 
@@ -58,6 +59,7 @@ CI runs all of the above, then boots the Docker stack and runs the end-to-end te
 ## Status
 
 Built in 12 phases; see [`docs/phases`](docs/phases). Done: Phase 1 (foundation and
-authentication), Phase 2 (all screens, installable PWA, offline shell) and Phase 3 (touch-first
-workflow canvas with offline drafts and conflict-safe saving). Next: node library and
-configuration (Phase 4).
+authentication), Phase 2 (all screens, installable PWA, offline shell), Phase 3 (touch-first
+workflow canvas with offline drafts and conflict-safe saving) and Phase 4 (node registry for 41
+node types, generated settings pages with inline errors, encrypted write-only credentials). Next:
+workflow schema and server-side validation (Phase 5).

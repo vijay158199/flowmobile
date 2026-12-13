@@ -16,6 +16,8 @@ dependencies = [
   "pyjwt>=2.10",
   "redis>=5.2",
   "pgvector>=0.3.6",
+  "cryptography>=44",
+  "flowmobile-engine",
 ]
 
 [dependency-groups]
@@ -44,3 +46,6 @@ ignore = ["S101", "B008"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S105", "S106"]
 "migrations/*" = ["E501"]
+
+[tool.uv.sources]
+flowmobile-engine = { path = "../../packages/engine", editable = true }

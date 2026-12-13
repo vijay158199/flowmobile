@@ -89,3 +89,11 @@ export interface Dashboard {
   recent_workflows: Workflow[];
   recent_executions: Execution[];
 }
+
+export interface CredentialDetail extends Credential {
+  updated_at: string;
+  /** Non-secret field values, for editing. */
+  public: Record<string, string | number>;
+  /** Secret fields that have a stored value (the values themselves are never sent). */
+  secrets_set: string[];
+}

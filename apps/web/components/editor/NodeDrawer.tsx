@@ -3,9 +3,9 @@
 import { useMemo, useState } from "react";
 
 import { Sheet } from "@/components/ui/Sheet";
-import { CATEGORY_COLORS, CATEGORY_LABELS, NODES, type CatalogNode, type NodeCategory } from "@/lib/catalog";
+import { CATEGORY_COLORS, CATEGORY_LABELS, CATEGORY_ORDER, useRegistry } from "@/lib/nodes/registry";
+import type { NodeSpec } from "@/lib/nodes/types";
 
-const ORDER: NodeCategory[] = ["trigger", "ai", "data", "logic", "integration", "output"];
 
 /**
  * Searchable node library for adding a node to the canvas. Nodes can be placed and wired now; what
@@ -19,18 +19,19 @@ export function NodeDrawer({
 }: {
   open: boolean;
   onClose: () => void;
-  onPick: (node: CatalogNode) => void;
+  onPick: (node: NodeSpec) => void;
   /** Name of the node the new one will be connected after, if any. */
   connectHint?: string | null;
 }) {
   const [query, setQuery] = useState("");
+  const NODES = useRegistry((s) => s.registry.nodes);
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
     const hits = q
       ? NODES.filter((n) => n.name.toLowerCase().includes(q) || n.description.toLowerCase().includes(q))
       : NODES;
-    return ORDER.map((c) => ({ category: c, nodes: hits.filter((n) => n.category === c) })).filter((g) => g.nodes.length);
-  }, [query]);
+    return CATEGORY_ORDER.map((c) => ({ category: c, nodes: hits.filter((n) => n.category === c) })).filter((g) => g.nodes.length);
+  }, [query, NODES]);
 
   const close = () => {
     setQuery("");

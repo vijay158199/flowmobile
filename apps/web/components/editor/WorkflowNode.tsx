@@ -1,9 +1,10 @@
 "use client";
 
 import { Handle, Position, type NodeProps } from "@xyflow/react";
-import { memo } from "react";
+import { memo, useMemo } from "react";
 
-import { CATEGORY_COLORS, NODE_BY_TYPE } from "@/lib/catalog";
+import { CATEGORY_COLORS, useRegistry } from "@/lib/nodes/registry";
+import { validateNode } from "@/lib/nodes/validate";
 import type { FlowNode } from "@/lib/workflow/convert";
 
 /** Pretty label for a named output handle: "case1" -> "Case 1". */
@@ -17,7 +18,11 @@ function handleLabel(h: string) {
  */
 function WorkflowNodeView({ data, selected }: NodeProps<FlowNode>) {
   const wf = data.wf;
-  const spec = NODE_BY_TYPE[wf.type];
+  const spec = useRegistry((s) => s.registry.byType[wf.type]);
+  const issues = useMemo(
+    () => (spec ? validateNode(spec, wf.parameters, wf.credentials).length : 0),
+    [spec, wf.parameters, wf.credentials],
+  );
   const color = spec ? CATEGORY_COLORS[spec.category] : "#6b7280";
   const inputs = spec?.inputs ?? ["main"];
   const outputs = spec?.outputs ?? ["main"];
@@ -34,6 +39,16 @@ function WorkflowNodeView({ data, selected }: NodeProps<FlowNode>) {
       <div className="min-w-0 flex-1 px-3 py-2.5">
         <div className="flex items-center gap-1.5">
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">{wf.name}</span>
+          {issues > 0 && !wf.disabled && (
+            <span
+              className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-bold text-white"
+              title={`${issues} ${issues === 1 ? "setting needs" : "settings need"} attention`}
+              aria-label={`${issues} ${issues === 1 ? "issue" : "issues"}`}
+              data-testid="node-issues"
+            >
+              {issues}
+            </span>
+          )}
           {wf.disabled && (
             <span className="shrink-0 rounded-full bg-surface-2 px-1.5 text-[10px] font-semibold uppercase text-muted">Off</span>
           )}

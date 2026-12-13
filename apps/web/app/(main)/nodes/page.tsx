@@ -5,14 +5,15 @@ import { useMemo, useState } from "react";
 import { PageBody, PageHeader } from "@/components/layout/PageHeader";
 import { Icon } from "@/components/ui/icons";
 import { Sheet } from "@/components/ui/Sheet";
-import { CATEGORY_LABELS, NODES, type CatalogNode, type NodeCategory } from "@/lib/catalog";
-
-const CATS = Object.keys(CATEGORY_LABELS) as NodeCategory[];
+import { CATEGORY_COLORS, CATEGORY_LABELS, CATEGORY_ORDER as CATS, useRegistry } from "@/lib/nodes/registry";
+import type { NodeCategory, NodeSpec } from "@/lib/nodes/types";
 
 export default function NodeLibraryPage() {
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<NodeCategory | null>(null);
-  const [open, setOpen] = useState<CatalogNode | null>(null);
+  const [open, setOpen] = useState<NodeSpec | null>(null);
+  const NODES = useRegistry((s) => s.registry.nodes);
+  const credTypes = useRegistry((s) => s.registry.credentialTypeById);
 
   const groups = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -20,7 +21,7 @@ export default function NodeLibraryPage() {
       (n) => (!cat || n.category === cat) && (!q || `${n.name} ${n.description}`.toLowerCase().includes(q)),
     );
     return CATS.map((c) => ({ c, nodes: hits.filter((n) => n.category === c) })).filter((g) => g.nodes.length);
-  }, [query, cat]);
+  }, [query, cat, NODES]);
 
   return (
     <>
@@ -51,6 +52,7 @@ export default function NodeLibraryPage() {
               {nodes.map((n) => (
                 <li key={n.type} className="min-w-0">
                   <button onClick={() => setOpen(n)} className="flex min-h-16 w-full items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 text-left hover:bg-surface-2">
+                    <span aria-hidden className="h-9 w-1.5 shrink-0 rounded-full" style={{ background: CATEGORY_COLORS[n.category] }} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-semibold">{n.name}</span>
                       <span className="block truncate text-xs text-muted">{n.description}</span>
@@ -72,8 +74,25 @@ export default function NodeLibraryPage() {
             <dd className="font-mono text-xs">{open.type}</dd>
             <dt className="text-muted">Does</dt>
             <dd>{open.description}</dd>
-            <dt className="text-muted">Available</dt>
-            <dd>Phase {open.phase}. Added to workflows from the builder&apos;s node drawer.</dd>
+            <dt className="text-muted">Connects</dt>
+            <dd>
+              {open.inputs.length ? "1 input" : "No input (starts a run)"} ·{" "}
+              {open.outputs.length === 0
+                ? "no outputs"
+                : open.outputs.length === 1
+                  ? "1 output"
+                  : `outputs: ${open.outputs.join(", ")}`}
+            </dd>
+            <dt className="text-muted">Settings</dt>
+            <dd>{open.parameters.map((p) => p.label).join(", ") || "None"}</dd>
+            {open.credentials.length > 0 && (
+              <>
+                <dt className="text-muted">Needs</dt>
+                <dd>{[...new Set(open.credentials.flatMap((c) => c.types.map((t) => credTypes[t]?.name ?? t)))].join(" or ")}</dd>
+              </>
+            )}
+            <dt className="text-muted">Runs</dt>
+            <dd>From Phase {open.phase}. You can add and configure it on the canvas now.</dd>
           </dl>
         )}
       </Sheet>

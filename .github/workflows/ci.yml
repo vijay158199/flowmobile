@@ -51,6 +51,24 @@ jobs:
         env:
           DATABASE_URL: postgresql+asyncpg://flowmobile:flowmobile@localhost:5432/flowmobile_test
 
+  engine:
+    name: Engine (lint, node registry tests)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -q
+      - name: The web app's bundled registry matches the engine
+        run: uv run python -m engine.export | diff - ../../apps/web/lib/generated/registry.json
+
   worker:
     name: Worker (lint, tests)
     runs-on: ubuntu-latest
@@ -98,8 +116,9 @@ jobs:
         working-directory: infra
         run: |
           cp .env.example .env
-          # The e2e suite signs up ~20 test users in a few seconds from one IP.
-          echo AUTH_RATE_LIMIT=500 >> .env
+          # The e2e suite signs up ~40 test users and refreshes tokens in a few minutes from one IP.
+          echo AUTH_RATE_LIMIT=3000 >> .env
+          echo REFRESH_RATE_LIMIT=3000 >> .env
           docker compose up -d --build
       - name: API is ready through Caddy
         run: curl --fail --retry 60 --retry-delay 3 --retry-all-errors http://localhost:8080/api/health/ready
