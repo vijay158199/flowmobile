@@ -1,15 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
-const password = "correct-horse-42";
-const uniqueEmail = (project: string) =>
-  `e2e-${project}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
-
-async function expectNoHorizontalScroll(page: Page) {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
-}
+import { PASSWORD, expectNoHorizontalScroll, navigateTo, registerNewUser } from "./helpers";
 
 test("signed-out visitors are sent to sign in", async ({ page }) => {
   await page.goto("/");
@@ -19,16 +10,8 @@ test("signed-out visitors are sent to sign in", async ({ page }) => {
 });
 
 test("register, see live server status, sign out, sign back in", async ({ page }, info) => {
-  const email = uniqueEmail(info.project.name);
+  const email = await registerNewUser(page, info);
 
-  await page.goto("/register");
-  await page.getByLabel("Your name").fill("Vijay");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
-  await page.getByRole("button", { name: "Create account" }).click();
-
-  await expect(page).toHaveURL(/\/$/);
-  await expect(page.getByRole("heading", { name: "Hi, Vijay" })).toBeVisible();
   // Real readiness data from /api/health/ready, not a placeholder.
   await expect(page.getByText("Database").locator("..")).toContainText("Healthy");
   await expect(page.getByText("Queue (Redis)").locator("..")).toContainText("Healthy");
@@ -36,14 +19,13 @@ test("register, see live server status, sign out, sign back in", async ({ page }
   await page.screenshot({ path: `e2e-screenshots/home-${info.project.name}.png`, fullPage: true });
 
   // Bottom nav on Android, side rail on desktop: exactly one is visible.
-  const navs = page.getByRole("navigation", { name: "Main" });
-  await expect(navs.filter({ visible: true })).toHaveCount(1);
+  await expect(page.getByRole("navigation", { name: "Main" }).filter({ visible: true })).toHaveCount(1);
 
   // A reload keeps the session (refresh cookie -> new access token).
   await page.reload();
   await expect(page.getByRole("heading", { name: "Hi, Vijay" })).toBeVisible();
 
-  await navs.filter({ visible: true }).getByRole("link", { name: "Settings" }).click();
+  await navigateTo(page, info, "Settings");
   await expect(page.getByText(email)).toBeVisible();
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page).toHaveURL(/\/login$/);
@@ -53,7 +35,7 @@ test("register, see live server status, sign out, sign back in", async ({ page }
   await expect(page).toHaveURL(/\/login$/);
 
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(password);
+  await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("heading", { name: "Hi, Vijay" })).toBeVisible();
 });

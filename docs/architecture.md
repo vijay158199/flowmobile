@@ -26,8 +26,8 @@ Phone / browser (PWA) ──HTTPS──▶ Caddy ──/api, /ws──▶ API (F
   app (never `localStorage`).
 - Refresh token: random 384-bit value in an `httpOnly`, `SameSite=Lax` cookie scoped to
   `/api/auth` (`Secure` in production). Only its SHA-256 hash is stored, in `sessions`.
-- Refresh rotates the token. Presenting an already-rotated token is treated as theft and revokes
-  the session.
+- Refresh rotates the token. A rotated token is still accepted for 30 seconds (two tabs, or a
+  reload that aborted a refresh); presenting it later is treated as theft and revokes the session.
 - Every authenticated request checks that the session is still active, so sign-out is immediate.
 - Login, register and refresh are rate-limited per IP with a Redis sliding window.
 - Logins, failed logins, registrations, sign-outs and token reuse are written to `audit_logs`.
