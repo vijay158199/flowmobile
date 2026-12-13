@@ -1,0 +1,19 @@
+[project]
+name = "flowmobile-worker"
+version = "0.1.0"
+description = "FlowMobile background worker and scheduler (Celery). The execution engine lands in Phase 6."
+requires-python = ">=3.12"
+dependencies = [
+  "celery[redis]>=5.4",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3", "ruff>=0.8"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
