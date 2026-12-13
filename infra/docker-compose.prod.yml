@@ -1,0 +1,21 @@
+# Production overrides:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+# Requires in .env: ENVIRONMENT=production, SITE_ADDRESS=<your domain>, strong JWT_SECRET,
+# CREDENTIALS_MASTER_KEY and POSTGRES_PASSWORD. The API refuses to start otherwise.
+x-secure: &secure
+  COOKIE_SECURE: "true"
+
+services:
+  migrate:
+    environment: *secure
+  api:
+    environment: *secure
+  worker:
+    environment: *secure
+  scheduler:
+    environment: *secure
+  caddy:
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"

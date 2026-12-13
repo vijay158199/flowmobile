@@ -1,0 +1,20 @@
+# Single public entry point. SITE_ADDRESS=":80" for local HTTP; set it to your domain
+# (e.g. "flow.example.com") in production and Caddy obtains and renews TLS certificates itself.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		-Server
+	}
+
+	@backend path /api/* /ws/*
+	handle @backend {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+}
